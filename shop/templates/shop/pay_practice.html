@@ -1,0 +1,22 @@
+{% extends "shop/base.html" %}
+{% block title %}Practice payment – D STORE{% endblock %}
+
+{% block content %}
+<section class="container section">
+  <div class="done">
+    <p class="practice-banner">PRACTICE MODE &ndash; no real money is used</p>
+    <h2>Complete your payment</h2>
+    <span class="oid">{{ order.order_number }}</span>
+    <p>Amount: <b>₹{{ order.total|floatformat:"-2" }}</b></p>
+
+    <form method="post" action="{% url 'payment_practice' order.order_number %}" class="practice-form">
+      {% csrf_token %}
+      <button class="btn" type="submit" name="result" value="success">✔ Simulate successful payment</button>
+      <button class="btn btn-alt" type="submit" name="result" value="fail">✖ Simulate failed payment</button>
+    </form>
+
+    <p class="note">This page only appears on your own computer while testing. The real Razorpay window replaces it when the Razorpay keys are set up.</p>
+    <p><a class="link-btn" href="{% url 'order_success' order.order_number %}">I will pay later</a></p>
+  </div>
+</section>
+{% endblock %}

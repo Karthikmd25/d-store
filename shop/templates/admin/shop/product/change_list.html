@@ -1,0 +1,68 @@
+
+{% extends "admin/change_list.html" %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-bottom:25px;">
+
+    <div style="background:#fff3e0;padding:20px;border-radius:10px;">
+        <h3>Low Stock Products</h3>
+        <h1 style="color:#ef6c00;">{{ low_stock_count }}</h1>
+        <p>Products with 1–5 units remaining</p>
+    </div>
+
+    <div style="background:#ffebee;padding:20px;border-radius:10px;">
+        <h3>Out of Stock Products</h3>
+        <h1 style="color:#c62828;">{{ out_of_stock_count }}</h1>
+        <p>Products with zero stock</p>
+    </div>
+
+</div>
+
+{% if low_stock_products %}
+<h2>Low Stock Products</h2>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:25px;">
+    <tr style="background:#fff3e0;">
+        <th style="padding:10px;text-align:left;">Product</th>
+        <th style="padding:10px;">Available Stock</th>
+        <th style="padding:10px;">Action</th>
+    </tr>
+
+    {% for product in low_stock_products %}
+    <tr>
+        <td style="padding:10px;">{{ product.name }}</td>
+        <td style="padding:10px;text-align:center;">{{ product.stock }}</td>
+        <td style="padding:10px;text-align:center;">
+            <a href="{% url 'admin:shop_product_change' product.id %}">Update Stock</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{% if out_of_stock_products %}
+<h2>Out of Stock Products</h2>
+
+<table style="width:100%;border-collapse:collapse;margin-bottom:25px;">
+    <tr style="background:#ffebee;">
+        <th style="padding:10px;text-align:left;">Product</th>
+        <th style="padding:10px;">Available Stock</th>
+        <th style="padding:10px;">Action</th>
+    </tr>
+
+    {% for product in out_of_stock_products %}
+    <tr>
+        <td style="padding:10px;">{{ product.name }}</td>
+        <td style="padding:10px;text-align:center;">0</td>
+        <td style="padding:10px;text-align:center;">
+            <a href="{% url 'admin:shop_product_change' product.id %}">Update Stock</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{{ block.super }}
+
+{% endblock %}

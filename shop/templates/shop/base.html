@@ -1,0 +1,334 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>{% block title %}D STORE – SHOP SMART. SHOP EASY.{% endblock %}</title>
+
+  <link rel="icon" href="{% static 'shop/images/logo.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+  <link rel="stylesheet" href="{% static 'shop/css/style.css' %}">
+
+<style>
+/* D STORE CUSTOMER ACCOUNT DESIGN */
+
+.account-page {
+    max-width: 1100px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.account-card {
+    max-width: 520px;
+    margin: 20px auto;
+    padding: 35px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+    border: 1px solid #eee;
+}
+
+.account-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.account-heading h2 {
+    font-size: 28px;
+    color: #171717;
+    font-weight: 700;
+}
+
+.account-heading h2 span {
+    color: #e31e24;
+}
+
+.account-heading p {
+    color: #777;
+}
+
+.account-form p {
+    margin-bottom: 18px;
+}
+
+.account-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+    color: #333;
+}
+
+.account-form input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.account-form input:focus {
+    outline: none;
+    border-color: #e31e24;
+    box-shadow: 0 0 0 3px rgba(227,30,36,.12);
+}
+
+.account-form ul {
+    font-size: 12px;
+    color: #777;
+    padding-left: 20px;
+}
+
+.account-form .errorlist {
+    color: red;
+}
+
+.account-submit {
+    width: 100%;
+    padding: 14px;
+    background: #e31e24;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.account-submit:hover {
+    background: #b9151a;
+}
+
+.account-switch {
+    text-align: center;
+    margin-top: 22px;
+}
+
+.account-switch a {
+    color: #e31e24;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.profile-card,
+.order-card {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 22px rgba(0,0,0,.08);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.profile-avatar {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: #e31e24;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.profile-info {
+    background: #f7f7f7;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.profile-info small {
+    display: block;
+    color: #777;
+    margin-bottom: 7px;
+}
+
+.profile-info strong {
+    overflow-wrap: anywhere;
+}
+
+.account-logout {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #171717;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.account-section-title {
+    margin-bottom: 20px;
+}
+
+.order-card h3 {
+    color: #e31e24;
+}
+
+.order-products {
+    background: #f7f7f7;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+@media(max-width:600px) {
+    .account-page {
+        margin: 15px auto;
+        padding: 12px;
+    }
+
+    .account-card {
+        padding: 22px 17px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+</head>
+<body>
+
+  <header class="header" id="home">
+    <div class="container">
+      <div class="navbar">
+        <a class="logo" href="{% url 'home' %}">
+          <img src="{% static 'shop/images/logo.png' %}" alt="D STORE">
+        </a>
+
+        <nav>
+          <ul id="menu">
+            <li><a href="{% url 'home' %}">Home</a></li>
+            <li><a href="{% url 'home' %}#sports">Sports</a></li>
+            <li><a href="#products">Products</a></li>
+            <li><a href="#contact">Contact</a></li>
+
+            {% if request.user.is_authenticated %}
+              <li><a href="{% url 'customer_account' %}">My Account</a></li>
+              <li>
+                <form method="post" action="{% url 'customer_logout' %}">
+                  {% csrf_token %}
+                  <button type="submit" style="background:none; border:none; cursor:pointer; font:inherit;">
+                    Logout
+                  </button>
+                </form>
+              </li>
+            {% else %}
+              <li><a href="{% url 'customer_login' %}">Login</a></li>
+              <li><a href="{% url 'register' %}">Register</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+
+        <a class="cart" href="{% url 'cart' %}" aria-label="Cart">
+          <i class="fa fa-shopping-bag"></i>
+          {% if cart_count %}
+            <span class="count">{{ cart_count }}</span>
+          {% endif %}
+        </a>
+
+        <button class="menu-btn" id="menuBtn" aria-label="Menu">
+          <i class="fa fa-bars"></i>
+        </button>
+      </div>
+
+      {% block hero %}{% endblock %}
+    </div>
+
+    {% if messages %}
+      <div class="messages">
+        {% for m in messages %}
+          <div class="msg {{ m.tags }}">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="footer" id="contact">
+    <div class="container">
+      <div class="footer-row">
+
+        <div>
+          <img class="footer-logo" src="{% static 'shop/images/logo.png' %}" alt="D STORE">
+          <p>
+            SHOP SMART. SHOP EASY.<br>
+            Quality products at great prices.<br>
+            Delivery across Karnataka.
+          </p>
+        </div>
+
+        <div>
+          <h3>Order Online</h3>
+          <ul>
+            <li><a href="https://wa.me/917019102806" target="_blank" rel="noopener noreferrer">Order on WhatsApp</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contact Us</h3>
+          <ul>
+            <li><a href="tel:+917019102806">+91 70191 02806</a></li>
+            <li><a href="mailto:kd861871@gmail.com">kd861871@gmail.com</a></li>
+            <li>Kuknoor, Koppal, Karnataka</li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Our Location</h3>
+          <ul>
+            <li>
+              <a href="https://www.google.com/maps/search/?api=1&query=Kuknoor%2C+Koppal%2C+Karnataka%2C+India"
+                 target="_blank" rel="noopener noreferrer">
+                View our location
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <hr>
+
+      <p class="copyright">&copy; 2026 D STORE. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <a class="wa"
+     href="https://wa.me/917019102806"
+     target="_blank"
+     rel="noopener noreferrer"
+     aria-label="Chat on WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+
+  <script>
+    document.getElementById("menuBtn").onclick = function () {
+      document.getElementById("menu").classList.toggle("open");
+    };
+  </script>
+
+</body>
+</html>

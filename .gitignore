@@ -1,0 +1,27 @@
+﻿# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Django database
+db.sqlite3
+
+# Uploaded media
+media/
+
+# Static files
+staticfiles/
+
+# Editor files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+*tempCodeRunnerFile.py

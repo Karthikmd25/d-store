@@ -1,0 +1,181 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Product Review – D STORE{% endblock %}
+
+{% block content %}
+
+<style>
+.review-page {
+    max-width: 750px;
+    margin: 35px auto;
+    padding: 20px;
+}
+
+.review-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 25px;
+}
+
+.review-product {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.review-product img {
+    width: 110px;
+    height: 110px;
+    object-fit: contain;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.review-input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.review-field {
+    margin-bottom: 20px;
+}
+
+.review-field label {
+    display: block;
+    font-weight: 600;
+}
+
+.review-error {
+    color: #d00000;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.review-help {
+    color: #777;
+    font-size: 13px;
+}
+
+.review-submit {
+    background: #111;
+    color: white;
+    border: none;
+    padding: 13px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.review-submit:hover {
+    background: #333;
+}
+
+.review-cancel {
+    display: inline-block;
+    margin-left: 12px;
+    color: #333;
+    text-decoration: none;
+}
+
+@media(max-width: 500px) {
+    .review-product {
+        align-items: flex-start;
+    }
+
+    .review-product img {
+        width: 85px;
+        height: 85px;
+    }
+}
+</style>
+
+<div class="review-page">
+
+    <div class="review-card">
+
+        <h2>
+            {% if existing_review %}
+                Edit Your Review
+            {% else %}
+                Rate This Product
+            {% endif %}
+        </h2>
+
+        <div class="review-product">
+
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% endif %}
+
+            <div>
+                <h3>{{ product.name }}</h3>
+                <p class="review-help">
+                    Share your experience with this product.
+                </p>
+            </div>
+
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="review-field">
+
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="review-help">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <div class="review-error">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="review-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="review-submit">
+                {% if existing_review %}
+                    Update Review
+                {% else %}
+                    Submit Review
+                {% endif %}
+            </button>
+
+            <a href="{% url 'customer_account' %}" class="review-cancel">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

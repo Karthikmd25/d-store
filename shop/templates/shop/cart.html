@@ -1,0 +1,241 @@
+
+{% extends "shop/base.html" %}
+{% block title %}Your Cart – D STORE{% endblock %}
+
+{% block content %}
+
+<section class="container section">
+
+    <h2 class="title">Your Cart</h2>
+
+    {% if items %}
+
+        <div class="cart-list">
+
+            {% for it in items %}
+
+                <div class="cart-row">
+
+                    <!-- PRODUCT IMAGE -->
+
+                    <div class="cart-img">
+
+                        {% with first_image=it.product.images.all|first %}
+
+                            {% if first_image and first_image.is_active %}
+                                <img
+                                    src="{{ first_image.image.url }}"
+                                    alt="{{ it.product.name }}"
+                                >
+                            {% elif it.product.image %}
+                                <img
+                                    src="{{ it.product.image.url }}"
+                                    alt="{{ it.product.name }}"
+                                >
+                            {% else %}
+                                {{ it.product.category.icon }}
+                            {% endif %}
+
+                        {% endwith %}
+
+                    </div>
+
+
+                    <!-- PRODUCT DETAILS -->
+
+                    <div class="cart-info">
+
+                        <h4>{{ it.product.name }}</h4>
+
+                        {% if it.variant_size %}
+                            <p>
+                                <strong>Size:</strong>
+                                {{ it.variant_size }}
+                            </p>
+                        {% endif %}
+
+                        {% if it.variant_colour %}
+                            <p>
+                                <strong>Colour:</strong>
+                                {{ it.variant_colour }}
+                            </p>
+                        {% endif %}
+
+                        <p class="price">
+                            ₹{{ it.unit_price|floatformat:"-2" }} each
+                        </p>
+
+
+                        {% if it.requires_variant %}
+
+                            <p class="stock-note">
+                                Please select a valid size and colour.
+                                <a href="{% url 'product_detail' slug=it.product.slug %}">
+                                    Select variation
+                                </a>
+                            </p>
+
+                        {% else %}
+
+                            <!-- UPDATE QUANTITY -->
+
+                            <form
+                                method="post"
+                                action="{% url 'cart_update' it.product.id %}"
+                                class="qty-form"
+                            >
+
+                                {% csrf_token %}
+
+                                {% if it.variant %}
+                                    <input
+                                        type="hidden"
+                                        name="variant_id"
+                                        value="{{ it.variant.id }}"
+                                    >
+                                {% endif %}
+
+                                <input
+                                    type="hidden"
+                                    name="cart_key"
+                                    value="{{ it.cart_key }}"
+                                >
+
+                                <input
+                                    type="number"
+                                    name="qty"
+                                    value="{{ it.qty }}"
+                                    min="1"
+                                    max="{{ it.available_stock }}"
+                                    aria-label="Quantity"
+                                    required
+                                >
+
+                                <button class="btn btn-alt" type="submit">
+                                    Update
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+
+                        <!-- STOCK INFORMATION -->
+
+                        {% if it.at_max %}
+
+                            <p class="stock-note">
+
+                                Only {{ it.available_stock }} available
+
+                                {% if it.reduced %}
+                                    (Your quantity was reduced because stock changed)
+                                {% endif %}.
+
+                                <a
+                                   href="https://wa.me/917019102806?text=Hi%20D%20STORE%2C%20I%20need%20more%20{{ it.product.name|urlencode }}%20than%20the%20{{ it.available_stock }}%20in%20stock.%20Please%20let%20me%20know%20when%20more%20is%20available."
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Need more? Ask us on WhatsApp
+                                </a>
+
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- ITEM TOTAL AND REMOVE -->
+
+                    <div class="cart-side">
+
+                        <b>
+                            ₹{{ it.total|floatformat:"-2" }}
+                        </b>
+
+                        <form
+                            method="post"
+                            action="{% url 'cart_remove' it.product.id %}"
+                        >
+
+                            {% csrf_token %}
+
+                            {% if it.variant %}
+                                <input
+                                    type="hidden"
+                                    name="variant_id"
+                                    value="{{ it.variant.id }}"
+                                >
+                            {% endif %}
+
+                            <input
+                                type="hidden"
+                                name="cart_key"
+                                value="{{ it.cart_key }}"
+                            >
+
+                            <button class="link-btn" type="submit">
+                                Remove
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- CART TOTAL -->
+
+        <div class="cart-total">
+
+            <div class="sum">
+
+                <span>Subtotal</span>
+
+                <b>
+                    ₹{{ subtotal|floatformat:"-2" }}
+                </b>
+
+            </div>
+
+            <p class="note">
+                Delivery charges (if any) are confirmed before dispatch.
+            </p>
+
+            <a class="btn btn-alt" href="{% url 'home' %}#products">
+                &larr; Continue shopping
+            </a>
+
+            <a class="btn" href="{% url 'checkout' %}">
+                Checkout &rarr;
+            </a>
+
+        </div>
+
+
+    {% else %}
+
+        <div class="empty-cart">
+
+            <span>🛒</span>
+
+            <p>Your cart is empty.</p>
+
+            <a class="btn" href="{% url 'home' %}#products">
+                Start shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

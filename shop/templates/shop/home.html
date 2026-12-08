@@ -1,0 +1,1069 @@
+
+{% extends "shop/base.html" %}
+
+{% block hero %}
+    {% if not current and not search_query %}
+    <div class="hero">
+        <div class="hero-text">
+            <h1>Shop Smart.<br><em>Shop Easy!</em></h1>
+            <p>
+                Quality products at great prices. Explore our product
+                collection, find what you need and order easily.
+                Bulk orders welcome. Delivery across India.
+            </p>
+            <a href="#products" class="btn">Explore Now &#8594;</a>
+            <a href="https://wa.me/917019102806"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-alt">WhatsApp Us</a>
+        </div>
+
+        <div class="hero-art">
+            <span>🏏</span><span>⚽</span><span>🏸</span>
+            <span>🥋</span><span>🏋️</span><span>🏊</span>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* DELIVERY LOCATION */
+.delivery-bar {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin: 15px auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+}
+
+.delivery-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.delivery-icon { font-size: 27px; }
+
+.delivery-details { min-width: 0; }
+
+.delivery-details strong {
+    display: block;
+    font-size: 13px;
+    color: #777;
+}
+
+.delivery-details span {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+    overflow-wrap: anywhere;
+}
+
+.delivery-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.delivery-actions button {
+    border: 1px solid #d92332;
+    color: #d92332;
+    background: #fff;
+    padding: 9px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.delivery-actions button:hover { background: #fff1f2; }
+
+.delivery-panel {
+    display: none;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 0 auto 22px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.07);
+}
+
+.delivery-panel.show { display: block; }
+
+.delivery-panel h3 { margin: 0 0 12px; }
+
+.delivery-panel select,
+.delivery-panel input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.delivery-panel button {
+    background: #d92332;
+    color: #fff;
+    border: none;
+    padding: 11px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 4px 4px 4px 0;
+}
+
+.delivery-panel button.secondary { background: #555; }
+
+.delivery-panel button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.delivery-status {
+    font-size: 13px;
+    color: #555;
+    margin-top: 8px;
+}
+
+.delivery-note {
+    font-size: 12px;
+    color: #777;
+    margin: 6px 0 0;
+}
+
+.delivery-panel hr {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 18px 0;
+}
+
+/* PRODUCT SEARCH */
+.product-search {
+    display: flex;
+    gap: 10px;
+    max-width: 650px;
+    margin: 20px auto 28px;
+}
+
+.search-input-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.search-input-wrap input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.search-input-wrap input:focus {
+    border-color: #d92332;
+    box-shadow: 0 0 0 2px rgba(217,35,50,.10);
+}
+
+.product-search button {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #d92332;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.product-search button:hover { background: #b91d2a; }
+
+.search-suggestions {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.12);
+    z-index: 1000;
+    max-height: 280px;
+    overflow-y: auto;
+}
+
+.search-suggestions[hidden] { display: none; }
+
+.search-suggestion {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    border: none;
+    border-bottom: 1px solid #eee;
+    background: #fff;
+    color: #333;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.search-suggestion:last-child { border-bottom: none; }
+
+.search-suggestion:hover,
+.search-suggestion:focus {
+    background: #f5f5f5;
+    color: #d92332;
+    outline: none;
+}
+
+.search-info {
+    text-align: center;
+    margin: 15px 0 22px;
+    color: #555;
+}
+
+.search-clear {
+    display: inline-block;
+    margin-left: 8px;
+    color: #d92332;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .delivery-bar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .delivery-actions { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .product-search { gap: 7px; }
+    .search-input-wrap input { padding: 11px; }
+    .product-search button { padding: 11px 15px; }
+}
+</style>
+
+<!-- DELIVERY LOCATION BAR -->
+
+<div class="container">
+
+    <div class="delivery-bar">
+        <div class="delivery-left">
+            <div class="delivery-icon">📍</div>
+
+            <div class="delivery-details">
+                <strong>Deliver to</strong>
+                <span id="deliveryDisplay">Select your delivery location</span>
+            </div>
+        </div>
+
+        <div class="delivery-actions">
+            <button
+                type="button"
+                id="changeDeliveryBtn"
+                aria-expanded="false"
+                aria-controls="deliveryPanel">
+                Change Location
+            </button>
+        </div>
+    </div>
+
+    <div class="delivery-panel" id="deliveryPanel">
+
+        <h3>Choose your delivery location</h3>
+
+        {% if request.user.is_authenticated %}
+
+            {% with saved_addresses=request.user.delivery_addresses.all %}
+                {% if saved_addresses %}
+
+                    <label for="savedDeliveryAddress">Your saved addresses</label>
+
+                    <select id="savedDeliveryAddress">
+                        <option value="">Select a saved address</option>
+
+                        {% for address in saved_addresses %}
+                            <option value="{{ address.id }}">
+                                {{ address.address_type|title }} -
+                                {{ address.full_name }},
+                                {{ address.area }},
+                                {{ address.city }} -
+                                {{ address.pincode }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="button" id="useSavedAddressBtn">
+                        Use This Address
+                    </button>
+
+                    <p class="delivery-status" id="savedStatus" aria-live="polite"></p>
+
+                {% else %}
+
+                    <p>You have no saved delivery addresses.</p>
+                    <a href="{% url 'customer_addresses' %}">
+                        Add a delivery address
+                    </a>
+
+                {% endif %}
+            {% endwith %}
+
+        {% else %}
+
+            <p>
+                <a href="{% url 'customer_login' %}">Login</a>
+                to use your saved delivery addresses.
+            </p>
+
+        {% endif %}
+
+        <hr>
+
+        <button type="button" id="homeGpsBtn">
+            📍 Use Current Location
+        </button>
+
+        <p class="delivery-note">
+            Your location is sent to a free address-lookup service
+            (BigDataCloud) only to find the area name, and we do not save it.
+        </p>
+
+        <p class="delivery-status" id="homeGpsStatus" aria-live="polite"></p>
+
+        <hr>
+
+        <label for="manualDeliveryLocation">
+            Enter area, street or pincode
+        </label>
+
+        <input
+            type="text"
+            id="manualDeliveryLocation"
+            placeholder="Example: Kuknoor or 583232">
+
+        <button type="button" id="saveManualLocationBtn">
+            Confirm Location
+        </button>
+
+        <button type="button" class="secondary" id="closeDeliveryPanel">
+            Close
+        </button>
+
+        <p class="delivery-status" id="manualStatus" aria-live="polite"></p>
+
+    </div>
+
+</div>
+
+<!-- SHOP BY SPORT -->
+
+{% if not current and not search_query %}
+
+<section class="container section" id="sports">
+
+    <h2 class="title">Shop by Sport</h2>
+
+    <div class="cats">
+        {% for c in categories %}
+            <a class="cat" href="{% url 'category' c.slug %}#products">
+                <span>{{ c.icon }}</span>
+                <b>{{ c.name }}</b>
+            </a>
+        {% endfor %}
+    </div>
+
+</section>
+
+{% endif %}
+
+<!-- PRODUCTS SECTION -->
+
+<section class="container section" id="products">
+
+    <h2 class="title">
+        {% if search_query %}
+            Search Products
+        {% elif current %}
+            {{ current.name }}
+        {% else %}
+            Our Products
+        {% endif %}
+    </h2>
+
+    <!-- PRODUCT SEARCH -->
+
+    <form
+        method="get"
+        action="{% url 'home' %}#products"
+        class="product-search"
+        id="product-search-form"
+        role="search">
+
+        <div class="search-input-wrap">
+
+            <input
+                type="search"
+                name="q"
+                id="product-search-input"
+                value="{{ search_query }}"
+                placeholder="Search products... e.g. Cricket Bat"
+                aria-label="Search products"
+                aria-autocomplete="list"
+                aria-controls="product-suggestions"
+                aria-expanded="false"
+                autocomplete="off"
+            >
+
+            <div
+                id="product-suggestions"
+                class="search-suggestions"
+                role="listbox"
+                aria-label="Product suggestions"
+                hidden>
+            </div>
+
+        </div>
+
+        <button type="submit">
+            <i class="fa fa-search"></i> Search
+        </button>
+
+    </form>
+
+    {% if search_query %}
+        <div class="search-info">
+            Search results for: <strong>{{ search_query }}</strong>
+
+            <a href="{% url 'home' %}#products" class="search-clear">
+                Clear Search
+            </a>
+        </div>
+    {% endif %}
+
+    <!-- CATEGORY FILTERS -->
+
+    <div class="tabs">
+
+        <a
+            href="{% url 'home' %}#products"
+            class="tab {% if not current %}on{% endif %}">
+            All
+        </a>
+
+        {% for c in categories %}
+            <a
+                href="{% url 'category' c.slug %}#products"
+                class="tab {% if current == c %}on{% endif %}">
+                {{ c.icon }} {{ c.name }}
+            </a>
+        {% endfor %}
+
+    </div>
+
+    <!-- PRODUCT CARDS -->
+
+    <div class="pgrid">
+
+        {% for p in products %}
+
+            <div class="card">
+
+                <div class="pimg">
+
+                    {% with first_image=p.images.all|first %}
+
+                        {% if first_image and first_image.is_active %}
+                            <img src="{{ first_image.image.url }}" alt="{{ p.name }}">
+
+                        {% elif p.image %}
+                            <img src="{{ p.image.url }}" alt="{{ p.name }}">
+
+                        {% else %}
+                            {{ p.category.icon }}
+                        {% endif %}
+
+                    {% endwith %}
+
+                </div>
+
+                <h4>{{ p.name }}</h4>
+
+                {% if p.rating %}
+                    <div class="stars">
+
+                        {% for s in p.star_list %}
+                            {% if s == "full" %}
+                                <i class="fa fa-star"></i>
+                            {% elif s == "half" %}
+                                <i class="fa fa-star-half-alt"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+
+                        <small>{{ p.rating }}</small>
+
+                    </div>
+                {% endif %}
+
+                <p class="price">
+                    ₹{{ p.display_price|floatformat:"-2" }}
+
+                    {% if p.old_price %}
+                        <s>₹{{ p.old_price|floatformat:"-2" }}</s>
+                    {% endif %}
+                </p>
+
+                {% if p.available_stock > 0 and p.available_stock <= 5 %}
+                    <p class="lowstock">
+                        Only {{ p.available_stock }} left!
+                    </p>
+                {% endif %}
+
+                <div class="pbtns">
+
+                    {% if p.available_stock > 0 %}
+
+                        <a class="btn" href="{% url 'product_detail' p.slug %}">
+                            View Details
+                        </a>
+
+                        <a
+                            class="btn btn-alt"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://wa.me/917019102806?text=Hi%20D%20STORE%2C%20I%20want%20to%20enquire%20about%3A%20{{ p.name|urlencode }}">
+                            Enquire
+                        </a>
+
+                    {% else %}
+
+                        <span class="soldout">Out of stock</span>
+
+                        <a
+                            class="btn btn-alt"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href="https://wa.me/917019102806?text=Hi%20D%20STORE%2C%20when%20will%20this%20be%20available%3A%20{{ p.name|urlencode }}">
+                            Ask when available
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            {% if search_query %}
+
+                <div class="empty">
+                    <h3>No matching products found!</h3>
+                    <p>Sorry, we couldn't find "{{ search_query }}".</p>
+                    <p>Try searching with another product name.</p>
+
+                    <a href="{% url 'home' %}#products" class="btn">
+                        View All Products
+                    </a>
+                </div>
+
+            {% else %}
+
+                <p class="empty">
+                    No products yet. Add some in the admin panel.
+                </p>
+
+            {% endif %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- PRODUCT SEARCH SUGGESTION DATA -->
+
+{{ search_suggestions|json_script:"product-search-suggestions" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function byId(id) {
+        return document.getElementById(id);
+    }
+
+    /* ==============================
+       DELIVERY LOCATION
+    ============================== */
+
+    // Keep this existing key to preserve saved customer locations.
+    var STORAGE_KEY = "kickmac_delivery_location";
+
+    function readLocation() {
+        try {
+            return localStorage.getItem(STORAGE_KEY) || "";
+        } catch (e) {
+            return "";
+        }
+    }
+
+    function writeLocation(value) {
+        try {
+            localStorage.setItem(STORAGE_KEY, value);
+        } catch (e) {
+            // Ignore storage errors.
+        }
+    }
+
+    var display = byId("deliveryDisplay");
+    var panel = byId("deliveryPanel");
+    var changeBtn = byId("changeDeliveryBtn");
+    var closeBtn = byId("closeDeliveryPanel");
+    var gpsBtn = byId("homeGpsBtn");
+    var gpsStatus = byId("homeGpsStatus");
+    var manualInput = byId("manualDeliveryLocation");
+    var manualBtn = byId("saveManualLocationBtn");
+    var manualStatus = byId("manualStatus");
+    var savedSelect = byId("savedDeliveryAddress");
+    var savedBtn = byId("useSavedAddressBtn");
+    var savedStatus = byId("savedStatus");
+
+    function openPanel(open) {
+        if (!panel || !changeBtn) return;
+
+        panel.classList.toggle("show", open);
+        changeBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function saveLocation(value) {
+        writeLocation(value);
+
+        if (display) {
+            display.textContent = value;
+        }
+
+        openPanel(false);
+    }
+
+    var existing = readLocation();
+
+    if (existing && display) {
+        display.textContent = existing;
+    }
+
+    if (changeBtn && panel) {
+        changeBtn.addEventListener("click", function () {
+            openPanel(!panel.classList.contains("show"));
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener("click", function () {
+            openPanel(false);
+        });
+    }
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+            openPanel(false);
+        }
+    });
+
+    // Typed location
+    if (manualBtn && manualInput && manualStatus) {
+
+        manualBtn.addEventListener("click", function () {
+
+            var value = manualInput.value.trim();
+
+            if (!value) {
+                manualStatus.textContent =
+                    "Please enter your area, street or pincode.";
+                return;
+            }
+
+            manualStatus.textContent = "";
+            saveLocation(value);
+
+        });
+
+    }
+
+    // Saved address
+    if (savedBtn && savedSelect) {
+
+        savedBtn.addEventListener("click", function () {
+
+            if (!savedSelect.value) {
+                if (savedStatus) {
+                    savedStatus.textContent =
+                        "Please select a saved address.";
+                }
+                return;
+            }
+
+            if (savedStatus) {
+                savedStatus.textContent = "";
+            }
+
+            var selectedText =
+                savedSelect.options[savedSelect.selectedIndex].text;
+
+            saveLocation(selectedText.replace(/\s+/g, " ").trim());
+
+        });
+
+    }
+
+    // GPS location
+    function gpsDone(message) {
+
+        if (gpsStatus) {
+            gpsStatus.textContent = message;
+        }
+
+        if (gpsBtn) {
+            gpsBtn.disabled = false;
+            gpsBtn.textContent = "📍 Use Current Location";
+        }
+
+    }
+
+    if (gpsBtn && gpsStatus) {
+
+        gpsBtn.addEventListener("click", function () {
+
+            if (!navigator.geolocation || !window.isSecureContext) {
+
+                gpsStatus.textContent =
+                    "GPS needs a secure (https) connection and browser location permission.";
+
+                return;
+            }
+
+            gpsBtn.disabled = true;
+            gpsBtn.textContent = "Detecting location...";
+            gpsStatus.textContent =
+                "Please allow location access in your browser.";
+
+            navigator.geolocation.getCurrentPosition(
+
+                async function (position) {
+
+                    var controller = new AbortController();
+
+                    var timer = setTimeout(function () {
+                        controller.abort();
+                    }, 10000);
+
+                    try {
+
+                        var url =
+                            "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+                            "?latitude=" + encodeURIComponent(position.coords.latitude) +
+                            "&longitude=" + encodeURIComponent(position.coords.longitude) +
+                            "&localityLanguage=en";
+
+                        var response = await fetch(url, {
+                            signal: controller.signal
+                        });
+
+                        if (!response.ok) {
+                            throw new Error("Location lookup failed");
+                        }
+
+                        var data = await response.json();
+
+                        var area = data.locality || data.localityName || "";
+                        var city = data.city || "";
+                        var pin = String(data.postcode || "").replace(/\D/g, "");
+
+                        if (pin.length !== 6) {
+                            pin = "";
+                        }
+
+                        var location = [area, city, pin]
+                            .filter(Boolean)
+                            .join(", ");
+
+                        if (!location) {
+                            throw new Error("Area not found");
+                        }
+
+                        saveLocation(location);
+                        gpsDone("Location detected successfully.");
+
+                    } catch (error) {
+
+                        gpsDone(
+                            "Could not identify your area. Please enter it manually."
+                        );
+
+                    } finally {
+
+                        clearTimeout(timer);
+
+                    }
+
+                },
+
+                function (error) {
+
+                    var message =
+                        "Unable to detect location. Please enter it manually.";
+
+                    if (error.code === error.PERMISSION_DENIED) {
+
+                        message =
+                            "Location permission denied. Please allow access or enter your location manually.";
+
+                    } else if (error.code === error.TIMEOUT) {
+
+                        message =
+                            "Location request timed out. Please try again.";
+
+                    }
+
+                    gpsDone(message);
+
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    timeout: 20000,
+                    maximumAge: 60000
+                }
+
+            );
+
+        });
+
+    }
+
+    /* ==============================
+       PRODUCT SEARCH AUTOCOMPLETE
+    ============================== */
+
+    var input = byId("product-search-input");
+    var suggestions = byId("product-suggestions");
+    var form = byId("product-search-form");
+    var dataElement = byId("product-search-suggestions");
+
+    if (!input || !suggestions || !form || !dataElement) {
+        return;
+    }
+
+    var productNames = [];
+
+    try {
+
+        var parsed = JSON.parse(dataElement.textContent);
+
+        if (Array.isArray(parsed)) {
+            productNames = parsed;
+        }
+
+    } catch (e) {
+        // No suggestions available.
+    }
+
+    function normalize(value) {
+
+        return String(value)
+            .toLowerCase()
+            .normalize("NFKD")
+            .replace(/[^a-z0-9]/g, "");
+
+    }
+
+    function isSubsequence(query, product) {
+
+        var position = 0;
+
+        for (var i = 0; i < product.length; i++) {
+
+            if (product[i] === query[position]) {
+                position++;
+            }
+
+            if (position === query.length) {
+                return true;
+            }
+
+        }
+
+        return false;
+
+    }
+
+    function hideSuggestions() {
+
+        suggestions.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+
+    }
+
+    function suggestionButtons() {
+
+        return Array.prototype.slice.call(
+            suggestions.querySelectorAll(".search-suggestion")
+        );
+
+    }
+
+    function submitSearch() {
+
+        if (form.requestSubmit) {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+
+    }
+
+    input.addEventListener("input", function () {
+
+        var query = normalize(input.value.trim());
+
+        suggestions.innerHTML = "";
+        hideSuggestions();
+
+        if (!query) return;
+
+        var matches = productNames
+
+            .filter(function (name) {
+
+                var product = normalize(name);
+
+                return product.includes(query) ||
+                    isSubsequence(query, product);
+
+            })
+
+            .sort(function (a, b) {
+
+                function score(name) {
+
+                    var n = normalize(name);
+
+                    return n.startsWith(query) ? 0 :
+                        n.includes(query) ? 1 : 2;
+
+                }
+
+                return score(a) - score(b);
+
+            })
+
+            .slice(0, 8);
+
+        if (matches.length === 0) return;
+
+        matches.forEach(function (name) {
+
+            var button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "search-suggestion";
+            button.setAttribute("role", "option");
+            button.textContent = name;
+
+            button.addEventListener("click", function () {
+
+                input.value = name;
+                hideSuggestions();
+                submitSearch();
+
+            });
+
+            suggestions.appendChild(button);
+
+        });
+
+        suggestions.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+
+    });
+
+    // Keyboard navigation
+    input.addEventListener("keydown", function (event) {
+
+        if (event.key === "Escape") {
+            hideSuggestions();
+            return;
+        }
+
+        if (event.key === "ArrowDown" && !suggestions.hidden) {
+
+            var list = suggestionButtons();
+
+            if (list.length) {
+                event.preventDefault();
+                list[0].focus();
+            }
+
+        }
+
+    });
+
+    suggestions.addEventListener("keydown", function (event) {
+
+        var list = suggestionButtons();
+        var index = list.indexOf(document.activeElement);
+
+        if (event.key === "ArrowDown") {
+
+            event.preventDefault();
+
+            if (index < list.length - 1) {
+                list[index + 1].focus();
+            }
+
+        } else if (event.key === "ArrowUp") {
+
+            event.preventDefault();
+
+            if (index > 0) {
+                list[index - 1].focus();
+            } else {
+                input.focus();
+            }
+
+        } else if (event.key === "Escape") {
+
+            hideSuggestions();
+            input.focus();
+
+        }
+
+    });
+
+    document.addEventListener("click", function (event) {
+
+        if (!form.contains(event.target)) {
+            hideSuggestions();
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

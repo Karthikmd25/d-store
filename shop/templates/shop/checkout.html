@@ -1,0 +1,263 @@
+{% extends "shop/base.html" %}
+{% block title %}Checkout – D STORE{% endblock %}
+
+{% block content %}
+
+<style>
+.co-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; align-items: start; }
+.co-form, .co-summary { background: #fff; padding: 22px; border-radius: 12px; border: 1px solid #e5e5e5; box-shadow: 0 3px 12px rgba(0,0,0,.04); }
+.co-form .field { margin-bottom: 18px; }
+.co-form label { display: block; font-weight: 600; margin-bottom: 7px; }
+.co-form input:not([type="radio"]), .co-form textarea, .co-form select {
+    width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box;
+    font-size: 15px; font-family: inherit; background: #fff; color: #222;
+}
+.co-form input:focus, .co-form textarea:focus, .co-form select:focus { outline: none; border-color: #d92332; box-shadow: 0 0 0 2px rgba(217,35,50,.10); }
+.co-form .err { color: #dc3545; font-size: 13px; margin: 6px 0 0; font-weight: 600; }
+.co-required { color: #dc3545; }
+.co-error-summary { background: #fff0f0; border: 1px solid #dc3545; color: #a51e2b; padding: 12px 14px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
+.co-help { color: #777; font-size: 12px; margin-top: 5px; }
+.co-payment label { display: inline; font-weight: normal; }
+.co-line { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eee; }
+.co-total { font-size: 19px; font-weight: 700; border-bottom: none; }
+.co-summary .note { color: #777; font-size: 13px; margin-top: 15px; }
+.co-location-box { background: #fffafa; border: 1px solid #f0cccc; padding: 15px; border-radius: 9px; margin-bottom: 20px; }
+.co-location-btn { background: #d92332; color: #fff; border: none; padding: 12px 16px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; width: 100%; font-family: inherit; }
+.co-location-btn:disabled { opacity: .6; cursor: not-allowed; }
+.co-location-status { font-size: 13px; margin: 10px 0 0; color: #555; line-height: 1.5; }
+@media (max-width: 700px) {
+    .co-grid { grid-template-columns: 1fr; }
+    .co-form, .co-summary { padding: 16px; }
+}
+</style>
+
+<section class="container section">
+
+    <h2 class="title">Checkout</h2>
+
+    <div class="co-grid">
+
+        <!-- CHECKOUT FORM -->
+        <form method="post" class="co-form">
+            {% csrf_token %}
+
+            {% if form.errors %}
+                <div class="co-error-summary" role="alert">
+                    Please correct the highlighted fields below.
+                    {% for error in form.non_field_errors %}<br>{{ error }}{% endfor %}
+                </div>
+            {% endif %}
+
+            <!-- GPS LOCATION (optional convenience) -->
+            <div class="co-location-box">
+                <strong>📍 Use Your Current Location</strong>
+                <p class="co-help">
+                    Detects your approximate area, city and pincode. Your location is sent to a free
+                    address-lookup service (BigDataCloud) only to find the area name, and we do not save it.
+                    Please verify the details before placing your order.
+                </p>
+                <button type="button" class="co-location-btn" id="getLocationBtn">📍 Use Current Location</button>
+                <p id="locationStatus" class="co-location-status" aria-live="polite"></p>
+            </div>
+
+            <!-- CUSTOMER DETAILS -->
+            {% for f in form %}
+                <div class="field {% if f.name == 'payment_method' %}co-payment{% endif %}">
+                    <label for="{{ f.id_for_label }}">
+                        {{ f.label }}{% if f.field.required %} <span class="co-required">*</span>{% endif %}
+                    </label>
+                    <div>{{ f }}</div>
+                    {% for error in f.errors %}<p class="err" role="alert">{{ error }}</p>{% endfor %}
+                    {% if f.help_text %}<p class="co-help">{{ f.help_text }}</p>{% endif %}
+                </div>
+            {% endfor %}
+
+            <button class="btn" type="submit">Place Order</button>
+            <a class="link-btn" href="{% url 'cart' %}">&larr; Back to cart</a>
+
+        </form>
+
+        <!-- ORDER SUMMARY -->
+        <aside class="co-summary">
+
+            <h3>Your Order</h3>
+
+            {% for it in items %}
+                <div class="co-line">
+                    <div>
+                        <strong>{{ it.product.name }}</strong>
+                        {% if it.variant_size %}<div class="co-help">Size: {{ it.variant_size }}</div>{% endif %}
+                        {% if it.variant_colour %}<div class="co-help">Colour: {{ it.variant_colour }}</div>{% endif %}
+                        <div class="co-help">₹{{ it.unit_price|default:it.product.price|floatformat:"-2" }} × {{ it.qty }}</div>
+                    </div>
+                    <b>₹{{ it.total|floatformat:"-2" }}</b>
+                </div>
+            {% endfor %}
+
+            <div class="co-line co-total">
+                <span>Total</span>
+                <b>₹{{ subtotal|floatformat:"-2" }}</b>
+            </div>
+
+            <p class="note">Delivery charges (if any) are confirmed before dispatch.</p>
+            <p class="co-help">Fields marked with * are required.</p>
+
+        </aside>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    var fieldIds = ["id_name", "id_phone", "id_address", "id_city", "id_state", "id_pincode"];
+
+    function el(id) { return document.getElementById(id); }
+
+    // Set a field. If onlyIfEmpty is true, never overwrite what the customer already typed.
+    function setField(id, value, onlyIfEmpty) {
+        var field = el(id);
+        if (!field) return;
+        if (onlyIfEmpty && field.value.trim() !== "") return;
+        field.value = value || "";
+    }
+
+    // 1. Make sure the checkout fields can be typed in
+    fieldIds.forEach(function (id) {
+        var field = el(id);
+        if (field) { field.disabled = false; field.readOnly = false; }
+    });
+
+    // 2. Saved addresses (only used when the form has a "saved_address" field)
+    var savedAddresses = {
+        {% for address in form.saved_address.field.queryset %}
+        "{{ address.pk }}": {
+            full_name: "{{ address.full_name|escapejs }}",
+            phone: "{{ address.phone|escapejs }}",
+            address_line: "{{ address.address_line|escapejs }}",
+            landmark: "{{ address.landmark|escapejs }}",
+            area: "{{ address.area|escapejs }}",
+            city: "{{ address.city|escapejs }}",
+            state: "{{ address.state|escapejs }}",
+            pincode: "{{ address.pincode|escapejs }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    };
+
+    var addressSelect = el("id_saved_address");
+
+    function fillSavedAddress() {
+        if (!addressSelect) return;
+        var address = savedAddresses[addressSelect.value];
+
+        if (!addressSelect.value || !address) {      // "enter a new address" chosen
+            fieldIds.forEach(function (id) { setField(id, ""); });
+            return;
+        }
+
+        var parts = [address.address_line, address.landmark, address.area].filter(Boolean);
+        setField("id_name", address.full_name);
+        setField("id_phone", address.phone);
+        setField("id_address", parts.join(", "));
+        setField("id_city", address.city);
+        setField("id_state", address.state);
+        setField("id_pincode", address.pincode);
+    }
+
+    if (addressSelect) {
+        addressSelect.addEventListener("change", fillSavedAddress);
+
+        // Fill a pre-selected saved address, but never replace text that is already in the form
+        if (addressSelect.value && el("id_address") && el("id_address").value.trim() === "") {
+            fillSavedAddress();
+        }
+
+        // Typing by hand switches back to "new address"
+        fieldIds.forEach(function (id) {
+            var field = el(id);
+            if (field) field.addEventListener("input", function () { addressSelect.value = ""; });
+        });
+    }
+
+    // 3. GPS location
+    var btn = el("getLocationBtn");
+    var status = el("locationStatus");
+    if (!btn || !status) return;
+
+    function done(message) {
+        status.textContent = message;
+        btn.disabled = false;
+        btn.textContent = "📍 Use Current Location";
+    }
+
+    btn.addEventListener("click", function () {
+
+        if (!navigator.geolocation || !window.isSecureContext) {
+            status.textContent = "Location needs a secure (https) connection and browser support. Please enter your address manually.";
+            return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Detecting your location...";
+        status.textContent = "Please allow location permission in your browser.";
+
+        navigator.geolocation.getCurrentPosition(
+
+            async function (position) {
+                status.textContent = "Location found. Looking up your area...";
+
+                var controller = new AbortController();
+                var timer = setTimeout(function () { controller.abort(); }, 10000);
+
+                try {
+                    var url = "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+                        "?latitude=" + encodeURIComponent(position.coords.latitude) +
+                        "&longitude=" + encodeURIComponent(position.coords.longitude) +
+                        "&localityLanguage=en";
+
+                    var response = await fetch(url, { signal: controller.signal });
+                    if (!response.ok) throw new Error("Address lookup failed");
+
+                    var data = await response.json();
+                    var area = data.locality || data.localityName || "";
+                    var city = data.city || area;
+                    var state = data.principalSubdivision || "";
+                    var pin = String(data.postcode || "").replace(/\D/g, "");
+
+                    if (!area && !city && !state) throw new Error("No area found");
+
+                    if (addressSelect) addressSelect.value = "";
+
+                    setField("id_address", area || city, true);   // only if the address box is empty
+                    if (city) setField("id_city", city);
+                    if (state) setField("id_state", state);
+                    if (pin.length === 6) setField("id_pincode", pin);
+
+                    done("✓ Area detected. Please verify the details and enter your house number, street and landmark.");
+
+                } catch (error) {
+                    done("Could not find your address. Please enter it manually.");
+                } finally {
+                    clearTimeout(timer);
+                }
+            },
+
+            function (error) {
+                var message = "Unable to detect your location. Please enter your address manually.";
+                if (error.code === error.PERMISSION_DENIED) {
+                    message = "Location permission denied. Please allow location access or enter your address manually.";
+                } else if (error.code === error.TIMEOUT) {
+                    message = "Location request timed out. Please try again.";
+                }
+                done(message);
+            },
+
+            { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        );
+    });
+
+});
+</script>
+
+{% endblock %}

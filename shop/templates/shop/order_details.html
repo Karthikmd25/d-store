@@ -1,0 +1,454 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Order Details – D STORE{% endblock %}
+
+{% block content %}
+
+<style>
+.order-details-page {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+    color: #252525;
+}
+
+.order-back {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #333;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.od-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.od-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.od-product img,
+.od-product-placeholder {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    background: #f7f7f7;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.od-product-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+}
+
+.od-product h3 {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+.od-muted {
+    color: #777;
+    font-size: 14px;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+.od-order-number {
+    margin-top: 22px;
+    color: #777;
+    overflow-wrap: anywhere;
+}
+
+.od-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 17px;
+    border: 1px solid #e2e2e2;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.od-status-icon {
+    font-size: 25px;
+    color: #159447;
+}
+
+.od-status h2 {
+    margin: 0;
+    color: #168447;
+    font-size: 21px;
+}
+
+.od-status p {
+    margin: 5px 0 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.od-section-title {
+    font-size: 21px;
+    margin: 25px 0 15px;
+}
+
+.od-timeline {
+    margin: 20px 0 0 8px;
+    padding-left: 28px;
+}
+
+.od-track-item {
+    position: relative;
+    padding: 0 0 28px 22px;
+    border-left: 2px solid #d9d9d9;
+}
+
+.od-track-item:last-child {
+    border-left-color: transparent;
+    padding-bottom: 0;
+}
+
+.od-track-dot {
+    position: absolute;
+    left: -10px;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #159447;
+    border: 3px solid #d9f4e2;
+}
+
+.od-track-item h4 {
+    margin: 0 0 7px;
+    font-size: 16px;
+}
+
+.od-track-item p {
+    color: #666;
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.od-track-date {
+    color: #999 !important;
+    font-size: 12px !important;
+}
+
+.od-info-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.od-info-row:last-child {
+    border-bottom: none;
+}
+
+.od-info-row span {
+    color: #777;
+}
+
+.od-info-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.od-address {
+    line-height: 1.7;
+    color: #555;
+}
+
+.od-product-list {
+    border-bottom: 1px solid #eee;
+    padding: 13px 0;
+}
+
+.od-product-list:last-child {
+    border-bottom: none;
+}
+
+.od-total {
+    color: #c82333;
+    font-size: 20px;
+}
+
+.od-back-button {
+    display: inline-block;
+    background: #c82333;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    font-weight: 600;
+    margin-top: 10px;
+}
+
+@media(max-width: 550px) {
+    .order-details-page {
+        padding: 10px;
+    }
+
+    .od-card {
+        padding: 16px;
+    }
+
+    .od-product img,
+    .od-product-placeholder {
+        width: 70px;
+        height: 70px;
+    }
+
+    .od-status h2 {
+        font-size: 18px;
+    }
+
+    .od-info-row {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .od-info-row strong {
+        text-align: left;
+    }
+}
+</style>
+
+
+<div class="order-details-page">
+
+    <a href="{% url 'customer_account' %}" class="order-back">
+        ← Back to My Account
+    </a>
+
+
+    <!-- PRODUCT AND ORDER INFORMATION -->
+
+    <div class="od-card">
+
+        {% for item in items %}
+
+            <div class="od-product">
+
+                {% if item.product and item.product.image %}
+                    <img src="{{ item.product.image.url }}"
+                         alt="{{ item.name }}">
+                {% else %}
+                    <div class="od-product-placeholder">🏅</div>
+                {% endif %}
+
+                <div>
+                    <h3>{{ item.name }}</h3>
+
+                    <p class="od-muted">
+                        Quantity: {{ item.quantity }}
+                    </p>
+
+                    <p class="od-muted">
+                        Price: ₹{{ item.price|floatformat:2 }}
+                    </p>
+                </div>
+
+            </div>
+
+            {% if not forloop.last %}
+                <hr style="border:0;border-top:1px solid #eee;margin:16px 0;">
+            {% endif %}
+
+        {% endfor %}
+
+        <p class="od-order-number">
+            Order #{{ order.order_number }}
+        </p>
+
+    </div>
+
+
+    <!-- CURRENT ORDER STATUS -->
+
+<!-- CURRENT ORDER STATUS -->
+
+<div class="od-card">
+
+    <div class="od-status">
+
+        <span class="od-status-icon">
+            {% if order.status == "delivered" %}
+                ✓
+            {% elif order.status == "cancelled" %}
+                ✕
+            {% else %}
+                ●
+            {% endif %}
+        </span>
+
+        <div>
+            <h2>
+                {% if latest_tracking_update %}
+                    {{ latest_tracking_update.get_status_display }}
+                {% elif order.status == "new" %}
+                    Order Placed
+                {% else %}
+                    {{ order.get_status_display }}
+                {% endif %}
+            </h2>
+
+            {% if latest_tracking_update %}
+                <p>
+                    Updated:
+                    {{ latest_tracking_update.created_at|date:"d M Y, h:i A" }}
+                </p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+
+    <!-- COMPLETE TRACKING HISTORY -->
+
+    <h2 class="od-section-title">Order Tracking</h2>
+
+    <div class="od-card">
+
+        {% if tracking_updates %}
+
+            <div class="od-timeline">
+
+                {% for update in tracking_updates %}
+
+                    <div class="od-track-item">
+
+                        <span class="od-track-dot"></span>
+
+                        <div>
+
+                            <h4>
+                                {{ update.get_status_display }}
+                            </h4>
+
+                            {% if update.message %}
+                                <p>{{ update.message }}</p>
+                            {% endif %}
+
+                            {% if update.location %}
+                                <p>
+                                    <strong>Location:</strong>
+                                    {{ update.location }}
+                                </p>
+                            {% endif %}
+
+                            <p class="od-track-date">
+                                {{ update.created_at|date:"D, d M Y" }}
+                                at
+                                {{ update.created_at|date:"h:i A" }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="od-muted">
+                Your tracking updates will appear here.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- DELIVERY DETAILS -->
+
+    <h2 class="od-section-title">Delivery Details</h2>
+
+    <div class="od-card">
+
+        <p><strong>{{ order.name }}</strong></p>
+
+        <p class="od-address">
+            {{ order.address }}<br>
+            {{ order.city }}, {{ order.state }}<br>
+            PIN: {{ order.pincode }}
+        </p>
+
+        <p>
+            <strong>Mobile:</strong>
+            {{ order.phone }}
+        </p>
+
+    </div>
+
+
+    <!-- PRICE DETAILS -->
+
+    <h2 class="od-section-title">Price Details</h2>
+
+    <div class="od-card">
+
+        <div class="od-info-row">
+            <span>Order Number</span>
+            <strong>{{ order.order_number }}</strong>
+        </div>
+
+        <div class="od-info-row">
+            <span>Order Date</span>
+            <strong>{{ order.created|date:"d M Y, h:i A" }}</strong>
+        </div>
+
+        <div class="od-info-row">
+            <span>Payment Method</span>
+            <strong>{{ order.get_payment_method_display }}</strong>
+        </div>
+
+        <div class="od-info-row">
+            <span>Payment Status</span>
+            <strong>
+                {% if order.paid %}
+                    Paid
+                {% elif order.payment_method == "COD" %}
+                    Cash on Delivery
+                {% elif order.status == "cancelled" %}
+                    Cancelled
+                {% else %}
+                    Payment Pending
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="od-info-row">
+            <strong>Total Amount</strong>
+            <strong class="od-total">
+                ₹{{ order.total|floatformat:2 }}
+            </strong>
+        </div>
+
+    </div>
+
+
+    <a href="{% url 'customer_account' %}" class="od-back-button">
+        Back to My Orders
+    </a>
+
+</div>
+
+{% endblock %}

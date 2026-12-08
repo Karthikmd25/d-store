@@ -1,0 +1,674 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}{{ product.name }} – D STORE{% endblock %}
+
+{% block content %}
+
+<style>
+.product-detail {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    margin: 30px auto;
+    max-width: 1150px;
+}
+
+.product-gallery,
+.product-info,
+.reviews-card {
+    background: #fff;
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid #eee;
+}
+
+.main-image {
+    width: 100%;
+    height: 420px;
+    object-fit: contain;
+    background: #f8f8f8;
+    border-radius: 10px;
+}
+
+.thumbnail-list {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.thumbnail-list img {
+    width: 75px;
+    height: 75px;
+    object-fit: cover;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.thumbnail-list img:hover {
+    border-color: #d71920;
+}
+
+.product-info h1 {
+    margin-top: 0;
+    font-size: 28px;
+}
+
+.price {
+    color: #d71920;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 15px 0;
+}
+
+.old-price {
+    color: #888;
+    text-decoration: line-through;
+    font-size: 17px;
+    margin-left: 8px;
+}
+
+.rating-summary {
+    margin: 12px 0 18px;
+    color: #555;
+}
+
+.stars {
+    color: #f5a623;
+    font-size: 22px;
+    letter-spacing: 2px;
+}
+
+.option-group {
+    margin: 22px 0;
+}
+
+.option-group label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 9px;
+}
+
+.option-group select,
+.quantity-input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+
+.stock-text {
+    color: #16823b;
+    font-weight: 700;
+    margin: 12px 0;
+}
+
+.add-cart-btn {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 9px;
+    background: #d71920;
+    color: white;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+.add-cart-btn:hover {
+    background: #a90f15;
+}
+
+.add-cart-btn:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+.product-description {
+    line-height: 1.7;
+    color: #555;
+    margin-top: 20px;
+}
+
+/* CUSTOMER REVIEWS */
+
+.reviews-section {
+    max-width: 1150px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.reviews-heading {
+    margin-bottom: 20px;
+}
+
+.reviews-heading h2 {
+    margin-bottom: 8px;
+}
+
+.reviews-card {
+    margin-bottom: 15px;
+}
+
+.review-average {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 15px 0;
+}
+
+.average-number {
+    font-size: 38px;
+    font-weight: 800;
+    color: #222;
+}
+
+.review-item {
+    border-bottom: 1px solid #eee;
+    padding: 20px 0;
+}
+
+.review-item:last-child {
+    border-bottom: none;
+}
+
+.review-user {
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.review-date {
+    color: #888;
+    font-size: 13px;
+}
+
+.review-comment {
+    line-height: 1.6;
+    color: #444;
+    margin-top: 12px;
+    white-space: pre-wrap;
+}
+
+.review-photo {
+    margin-top: 12px;
+    max-width: 180px;
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #eee;
+}
+
+.no-reviews {
+    color: #777;
+    padding: 20px 0;
+}
+
+@media(max-width: 768px) {
+    .product-detail {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .main-image {
+        height: 300px;
+    }
+
+    .product-info,
+    .product-gallery {
+        padding: 18px;
+    }
+
+    .reviews-section {
+        margin: 20px auto;
+    }
+}
+</style>
+
+<div class="product-detail">
+
+    <div class="product-gallery">
+
+        {% with first_image=product.images.all|first %}
+
+            {% if first_image %}
+                <img
+                    id="mainProductImage"
+                    class="main-image"
+                    src="{{ first_image.image.url }}"
+                    alt="{{ first_image.alt_text|default:product.name }}"
+                >
+            {% elif product.image %}
+                <img
+                    id="mainProductImage"
+                    class="main-image"
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                >
+            {% else %}
+                <div class="main-image"
+                     style="display:grid;place-items:center;font-size:70px;">
+                    🏅
+                </div>
+            {% endif %}
+
+        {% endwith %}
+
+        <div class="thumbnail-list">
+
+            {% for image in product.images.all %}
+                {% if image.is_active %}
+                    <img
+                        src="{{ image.image.url }}"
+                        alt="{{ image.alt_text|default:product.name }}"
+                        onclick="changeProductImage(this.src)"
+                    >
+                {% endif %}
+            {% endfor %}
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    onclick="changeProductImage(this.src)"
+                >
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <div class="product-info">
+
+        <h1>{{ product.name }}</h1>
+
+        <!-- CUSTOMER RATING SUMMARY -->
+
+        <div class="rating-summary">
+
+            {% if review_count > 0 %}
+
+                <span class="stars">
+                    {% for i in "12345" %}
+                        {% if forloop.counter <= average_rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+                    {% endfor %}
+                </span>
+
+                <strong>{{ average_rating }}/5</strong>
+
+                ({{ review_count }} customer review{{ review_count|pluralize }})
+
+            {% else %}
+
+                <span>No customer reviews yet</span>
+
+            {% endif %}
+
+        </div>
+
+        <div class="price" id="productPrice">
+            ₹{{ product.display_price }}
+        </div>
+
+        {% if product.old_price %}
+            <span class="old-price">
+                ₹{{ product.old_price }}
+            </span>
+        {% endif %}
+
+        <p class="stock-text" id="stockMessage">
+            Select your product options.
+        </p>
+
+        <form method="POST"
+              action="{% url 'cart_add' product.id %}"
+              id="productForm">
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="variant_id"
+                id="variantId"
+                value=""
+            >
+
+            {% if requires_size %}
+                <div class="option-group">
+
+                    <label for="sizeSelect">Select Size *</label>
+
+                    <select id="sizeSelect" required>
+                        <option value="">Choose Size</option>
+
+                        {% for size in sizes %}
+                            <option value="{{ size }}">
+                                {{ size }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                </div>
+            {% endif %}
+
+            {% if requires_colour %}
+                <div class="option-group">
+
+                    <label for="colourSelect">Select Colour *</label>
+
+                    <select id="colourSelect" required>
+                        <option value="">Choose Colour</option>
+
+                        {% for colour in colours %}
+                            <option value="{{ colour }}">
+                                {{ colour }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                </div>
+            {% endif %}
+
+            <div class="option-group">
+
+                <label for="quantity">Quantity *</label>
+
+                <input
+                    type="number"
+                    name="qty"
+                    id="quantity"
+                    class="quantity-input"
+                    value="1"
+                    min="1"
+                    required
+                >
+
+            </div>
+
+            <button
+                type="submit"
+                class="add-cart-btn"
+                id="addCartButton"
+                disabled
+            >
+                ADD TO CART
+            </button>
+
+        </form>
+
+        <div class="product-description">
+
+            <h3>Product Description</h3>
+
+            {{ product.description|linebreaks }}
+
+        </div>
+
+        <p>
+            <strong>Category:</strong>
+            {{ product.category.name }}
+        </p>
+
+        <p>
+            <strong>Brand:</strong> D STORE
+        </p>
+
+    </div>
+
+</div>
+
+<!-- CUSTOMER REVIEWS SECTION -->
+
+<div class="reviews-section">
+
+    <div class="reviews-card">
+
+        <div class="reviews-heading">
+
+            <h2>Customer Reviews</h2>
+
+            {% if review_count > 0 %}
+
+                <div class="review-average">
+
+                    <span class="average-number">
+                        {{ average_rating }}
+                    </span>
+
+                    <div>
+                        <div class="stars">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= average_rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <div>
+                            Based on {{ review_count }}
+                            review{{ review_count|pluralize }}
+                        </div>
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p class="no-reviews">
+                    No reviews yet. Be the first customer to review this product!
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        {% for review in reviews %}
+
+            <div class="review-item">
+
+                <div class="review-user">
+                    {{ review.user.get_full_name|default:review.user.username }}
+                </div>
+
+                <div class="stars">
+
+                    {% for i in "12345" %}
+
+                        {% if forloop.counter <= review.rating %}
+                            ★
+                        {% else %}
+                            ☆
+                        {% endif %}
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="review-date">
+                    {{ review.created_at|date:"d M Y" }}
+
+                    {% if review.updated_at > review.created_at %}
+                        · Edited
+                    {% endif %}
+                </div>
+
+                {% if review.comment %}
+                    <div class="review-comment">
+                        {{ review.comment }}
+                    </div>
+                {% endif %}
+
+                {% if review.photo %}
+                    <img
+                        class="review-photo"
+                        src="{{ review.photo.url }}"
+                        alt="Customer review photo"
+                        loading="lazy"
+                    >
+                {% endif %}
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<script>
+const variants = [
+    {% for variant in variants %}
+    {
+        id: "{{ variant.id }}",
+        size: "{{ variant.size|escapejs }}",
+        colour: "{{ variant.colour|escapejs }}",
+        price: "{{ variant.price }}",
+        stock: {{ variant.stock }},
+        active: {{ variant.is_active|yesno:"true,false" }}
+    },
+    {% endfor %}
+];
+
+const requiresSize = {{ requires_size|yesno:"true,false" }};
+const requiresColour = {{ requires_colour|yesno:"true,false" }};
+const hasVariants = variants.length > 0;
+
+const sizeSelect = document.getElementById("sizeSelect");
+const colourSelect = document.getElementById("colourSelect");
+const variantId = document.getElementById("variantId");
+const priceElement = document.getElementById("productPrice");
+const stockMessage = document.getElementById("stockMessage");
+const quantityInput = document.getElementById("quantity");
+const addButton = document.getElementById("addCartButton");
+
+function updateVariant() {
+
+    if (!hasVariants) {
+
+        variantId.value = "";
+
+        const stock = Number("{{ product.stock }}");
+
+        stockMessage.textContent = stock > 0
+            ? "Available stock: " + stock
+            : "Out of stock";
+
+        quantityInput.max = stock;
+        addButton.disabled = stock < 1;
+
+        return;
+    }
+
+    const selectedSize = sizeSelect ? sizeSelect.value : "";
+    const selectedColour = colourSelect ? colourSelect.value : "";
+
+    if (requiresSize && !selectedSize) {
+        variantId.value = "";
+        stockMessage.textContent = "Please select a size.";
+        addButton.disabled = true;
+        return;
+    }
+
+    if (requiresColour && !selectedColour) {
+        variantId.value = "";
+        stockMessage.textContent = "Please select a colour.";
+        addButton.disabled = true;
+        return;
+    }
+
+    const selected = variants.find(v =>
+        v.active &&
+        (!requiresSize || v.size === selectedSize) &&
+        (!requiresColour || v.colour === selectedColour)
+    );
+
+    if (!selected) {
+        variantId.value = "";
+        stockMessage.textContent = "This combination is unavailable.";
+        addButton.disabled = true;
+        return;
+    }
+
+    variantId.value = selected.id;
+
+    priceElement.textContent =
+        "₹" + Number(selected.price).toLocaleString("en-IN");
+
+    stockMessage.textContent = selected.stock > 0
+        ? "Available stock: " + selected.stock
+        : "Out of stock";
+
+    quantityInput.max = selected.stock;
+
+    if (selected.stock > 0) {
+        quantityInput.value = Math.min(
+            Math.max(1, Number(quantityInput.value) || 1),
+            selected.stock
+        );
+    }
+
+    addButton.disabled = selected.stock < 1;
+}
+
+if (sizeSelect) {
+    sizeSelect.addEventListener("change", updateVariant);
+}
+
+if (colourSelect) {
+    colourSelect.addEventListener("change", updateVariant);
+}
+
+quantityInput.addEventListener("change", function() {
+
+    const max = Number(quantityInput.max);
+    let quantity = Number(quantityInput.value);
+
+    if (!Number.isFinite(quantity) || quantity < 1) {
+        quantity = 1;
+    }
+
+    if (max > 0) {
+        quantity = Math.min(quantity, max);
+    }
+
+    quantityInput.value = quantity;
+});
+
+document.getElementById("productForm").addEventListener("submit", function(event) {
+
+    if (hasVariants && !variantId.value) {
+        event.preventDefault();
+        alert("Please select a valid product option.");
+    }
+
+    if (Number(quantityInput.value) < 1) {
+        event.preventDefault();
+        alert("Please enter a valid quantity.");
+    }
+
+});
+
+function changeProductImage(src) {
+
+    const mainImage = document.getElementById("mainProductImage");
+
+    if (mainImage) {
+        mainImage.src = src;
+    }
+}
+
+updateVariant();
+</script>
+
+{% endblock %}

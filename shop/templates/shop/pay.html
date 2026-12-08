@@ -1,0 +1,50 @@
+{% extends "shop/base.html" %}
+{% block title %}Pay – D STORE{% endblock %}
+
+{% block content %}
+<section class="container section">
+  <div class="done">
+    <h2>Complete your payment</h2>
+    <span class="oid">{{ order.order_number }}</span>
+    <p>Amount to pay: <b>₹{{ order.total|floatformat:"-2" }}</b></p>
+    <p class="err" id="payMsg"></p>
+    <p><button class="btn" id="payBtn" type="button">Pay ₹{{ order.total|floatformat:"-2" }} securely</button></p>
+    <p class="note">Payments are processed securely by Razorpay (UPI, cards, net banking). We never see your card details.</p>
+    <p><a class="link-btn" href="{% url 'order_success' order.order_number %}">I will pay later</a></p>
+  </div>
+
+  <form id="verifyForm" method="post" action="{% url 'payment_verify' %}">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_order_id" id="f_order">
+    <input type="hidden" name="razorpay_payment_id" id="f_payment">
+    <input type="hidden" name="razorpay_signature" id="f_signature">
+  </form>
+</section>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  var msg = document.getElementById("payMsg");
+  var rzp = new Razorpay({
+    key: "{{ key_id|escapejs }}",
+    amount: "{{ amount_paise }}",
+    currency: "INR",
+    name: "{{ shop_name|escapejs }}",
+    description: "Order {{ order.order_number|escapejs }}",
+    order_id: "{{ order.razorpay_order_id|escapejs }}",
+    prefill: { name: "{{ order.name|escapejs }}", contact: "{{ order.phone|escapejs }}" },
+    theme: { color: "#e01b24" },
+    handler: function (r) {
+      document.getElementById("f_order").value = r.razorpay_order_id;
+      document.getElementById("f_payment").value = r.razorpay_payment_id;
+      document.getElementById("f_signature").value = r.razorpay_signature;
+      document.getElementById("verifyForm").submit();
+    },
+    modal: { ondismiss: function () { msg.textContent = "Payment was not completed. Press the button to try again."; } }
+  });
+  rzp.on("payment.failed", function (r) {
+    msg.textContent = "Payment failed: " + (r.error && r.error.description ? r.error.description : "please try again.");
+  });
+  document.getElementById("payBtn").onclick = function () { msg.textContent = ""; rzp.open(); };
+  window.addEventListener("load", function () { rzp.open(); });
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Login – D STORE{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="account-card">
+
+        <div class="account-heading">
+            <h2>Welcome <span>Back!</span></h2>
+            <p>Login to your D STORE account.</p>
+        </div>
+
+        <form method="post" class="account-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+
+            <div style="text-align:right; margin:10px 0 18px;">
+                <a href="{% url 'password_reset' %}"
+                   style="color:#1769aa; text-decoration:none; font-weight:600;">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button type="submit" class="account-submit">
+                Login to Account
+            </button>
+        </form>
+
+        <div class="account-switch">
+            New customer?
+            <a href="{% url 'register' %}">Create an account</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

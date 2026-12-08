@@ -1,0 +1,45 @@
+{% extends "shop/base.html" %}
+{% block title %}Order placed – D STORE{% endblock %}
+
+{% block content %}
+<section class="container section">
+  <div class="done">
+    <div class="tick">✔</div>
+    <h2>Thank you, {{ order.name }}!</h2>
+    <p>Your order has been placed.</p>
+    <span class="oid">{{ order.order_number }}</span>
+    {% if order.paid %}<p><span class="paid-badge">✔ Payment received</span></p>{% endif %}
+
+    <div class="done-box">
+      {% for it in items %}
+        <div class="co-line"><span>{{ it.name }} &times; {{ it.quantity }}</span><b>₹{{ it.line_total|floatformat:"-2" }}</b></div>
+      {% endfor %}
+      <div class="co-line co-total"><span>Total</span><b>₹{{ order.total|floatformat:"-2" }}</b></div>
+      <p class="note">Delivering to: {{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.pincode }}</p>
+    </div>
+
+    {% if order.payment_method == "RZP" %}
+      {% if order.paid %}
+        <p class="note-big">We will pack your order and update you on WhatsApp.</p>
+      {% elif payment_pending %}
+        <p class="note-big">Your payment is <b>not completed yet</b>. Please pay to confirm your order. Unpaid online orders may be cancelled after a while.</p>
+        <a class="btn" href="{% url 'pay' order.order_number %}">Complete payment &rarr;</a>
+      {% else %}
+        <p class="note-big">This order was cancelled.</p>
+      {% endif %}
+    {% elif order.payment_method == "COD" %}
+      <p class="note-big">You chose <b>Cash on Delivery</b>. We will call or message you to confirm your order.</p>
+    {% elif upi_url %}
+      <p class="note-big">Pay now with UPI, then send us the payment screenshot on WhatsApp.</p>
+      <a class="btn" href="{{ upi_url }}">Pay ₹{{ order.total|floatformat:"-2" }} with UPI</a>
+    {% else %}
+      <p class="note-big">We will send our UPI / bank details on WhatsApp so you can pay.</p>
+    {% endif %}
+
+    <p>
+      <a class="btn btn-alt" href="{{ wa_url }}" target="_blank">Send order details on WhatsApp</a>
+      <a class="btn btn-alt" href="{% url 'home' %}">Continue shopping</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Register – D STORE{% endblock %}
+
+{% block content %}
+<div class="account-page">
+    <div class="account-card">
+
+        <div class="account-heading">
+            <h2>Create Your <span>Account</span></h2>
+            <p>Join D STORE and start shopping!</p>
+        </div>
+
+        <form method="post" class="account-form">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="account-submit">
+                Create Account
+            </button>
+        </form>
+
+        <div class="account-switch">
+            Already registered?
+            <a href="{% url 'customer_login' %}">Login here</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

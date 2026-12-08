@@ -1,0 +1,678 @@
+
+{% extends "shop/base.html" %}
+
+{% block title %}Delivery Address – D STORE{% endblock %}
+
+{% block content %}
+
+<style>
+.address-page {
+    max-width: 650px;
+    margin: 35px auto;
+    padding: 15px;
+}
+
+.address-card {
+    background: #fff;
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.05);
+}
+
+.address-card h2 {
+    margin-top: 0;
+}
+
+.address-description {
+    color: #777;
+    margin-bottom: 22px;
+}
+
+.address-field {
+    margin-bottom: 17px;
+}
+
+.address-field label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.address-field input:not([type="checkbox"]),
+.address-field textarea,
+.address-field select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.address-field input:focus,
+.address-field textarea:focus,
+.address-field select:focus {
+    outline: none;
+    border-color: #d92332;
+}
+
+.address-error {
+    color: #dc3545;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.default-address {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin: 18px 0;
+}
+
+.address-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.address-actions button {
+    border: none;
+    cursor: pointer;
+}
+
+.address-actions a {
+    text-decoration: none;
+}
+
+.location-box {
+    padding: 16px;
+    background: #f5faf6;
+    border: 1px solid #d8eadc;
+    border-radius: 9px;
+    margin-bottom: 22px;
+}
+
+.location-button {
+    background: #168447;
+    color: white;
+    border: 0;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.location-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.location-status {
+    font-size: 13px;
+    margin-top: 10px;
+    color: #666;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.location-status a {
+    color: #168447;
+    font-weight: 600;
+}
+
+.osm-attribution {
+    display: block;
+    margin-top: 12px;
+    font-size: 11px;
+    color: #777;
+}
+
+@media(max-width: 500px) {
+    .address-card {
+        padding: 17px;
+    }
+}
+</style>
+
+
+<section class="address-page">
+
+    <div class="address-card">
+
+        <h2>
+            {% if editing %}
+                Edit Delivery Address
+            {% else %}
+                Add Delivery Address
+            {% endif %}
+        </h2>
+
+        <p class="address-description">
+            Enter your details so D STORE can deliver
+            your order to the correct location.
+        </p>
+
+
+        <form method="post">
+
+            {% csrf_token %}
+
+
+            <!-- CURRENT LOCATION -->
+
+            <div class="location-box">
+
+                <button
+                    type="button"
+                    id="use-current-location"
+                    class="location-button"
+                >
+                    📍 Use My Current Location
+                </button>
+
+                <p
+                    id="location-status"
+                    class="location-status"
+                    role="status"
+                    aria-live="polite"
+                >
+                    Click the button to detect your current location.
+                </p>
+
+                <small>
+                    Allow location access when your browser asks.
+                    Please verify your address before saving.
+                </small>
+
+                <small class="osm-attribution">
+                    Address lookup data ©
+                    <a
+                        href="https://www.openstreetmap.org/copyright"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        OpenStreetMap contributors
+                    </a>
+                </small>
+
+            </div>
+
+
+            <!-- ADDRESS FIELDS -->
+
+            {% for field in form %}
+
+                {% if field.is_hidden %}
+
+                    {{ field }}
+
+                {% elif field.name == "is_default" %}
+
+                    <div class="default-address">
+
+                        {{ field }}
+
+                        <label for="{{ field.id_for_label }}">
+                            Make this my default delivery address
+                        </label>
+
+                    </div>
+
+                    {% for error in field.errors %}
+                        <p class="address-error">{{ error }}</p>
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="address-field">
+
+                        <label for="{{ field.id_for_label }}">
+
+                            {{ field.label }}
+
+                            {% if field.field.required %}
+                                <span style="color:#dc3545">*</span>
+                            {% endif %}
+
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                            <p class="address-error" role="alert">
+                                {{ error }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endfor %}
+
+
+            {% if form.non_field_errors %}
+
+                {% for error in form.non_field_errors %}
+
+                    <p class="address-error">
+                        {{ error }}
+                    </p>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <!-- SAVE ADDRESS -->
+
+            <div class="address-actions">
+
+                <button type="submit" class="btn">
+                    Save Address
+                </button>
+
+                <a
+                    href="{% url 'customer_addresses' %}"
+                    class="btn btn-alt"
+                >
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+
+<!-- CURRENT LOCATION AND REVERSE GEOCODING -->
+
+<script>
+(function () {
+
+    function initializeLocationButton() {
+
+        const button = document.getElementById(
+            "use-current-location"
+        );
+
+        const status = document.getElementById(
+            "location-status"
+        );
+
+        if (!button || !status) {
+            console.error("Location elements not found.");
+            return;
+        }
+
+
+        // Fill form fields safely
+        function fillField(id, value) {
+
+            const field = document.getElementById(id);
+
+            if (field && value) {
+                field.value = value;
+            }
+
+        }
+
+
+        // Display Google Maps link
+        function addMapLink(latitude, longitude) {
+
+            const mapLink = document.createElement("a");
+
+            mapLink.href =
+                "https://www.google.com/maps?q=" +
+                latitude + "," + longitude;
+
+            mapLink.target = "_blank";
+            mapLink.rel = "noopener noreferrer";
+
+            mapLink.textContent =
+                "View captured location on Google Maps";
+
+            mapLink.style.display = "block";
+            mapLink.style.marginTop = "8px";
+
+            status.appendChild(
+                document.createElement("br")
+            );
+
+            status.appendChild(mapLink);
+
+        }
+
+
+        // Button click
+        button.addEventListener("click", function () {
+
+            // Check browser GPS support
+            if (!navigator.geolocation) {
+
+                status.textContent =
+                    "Your browser does not support GPS location.";
+
+                status.style.color = "#dc3545";
+
+                return;
+            }
+
+
+            // Check hidden coordinate fields
+            const latitudeField =
+                document.getElementById("id_latitude");
+
+            const longitudeField =
+                document.getElementById("id_longitude");
+
+            if (!latitudeField || !longitudeField) {
+
+                status.textContent =
+                    "GPS fields are missing. Check DeliveryAddressForm.";
+
+                status.style.color = "#dc3545";
+
+                return;
+            }
+
+
+            button.disabled = true;
+
+            button.textContent = "Detecting location...";
+
+            status.textContent =
+                "Please allow location access in your browser.";
+
+            status.style.color = "#666";
+
+
+            navigator.geolocation.getCurrentPosition(
+
+                async function (position) {
+
+                    const latitude =
+                        position.coords.latitude;
+
+                    const longitude =
+                        position.coords.longitude;
+
+
+                    // Save GPS coordinates
+                    latitudeField.value =
+                        latitude.toFixed(7);
+
+                    longitudeField.value =
+                        longitude.toFixed(7);
+
+
+                    status.textContent =
+                        "GPS detected. Finding your address...";
+
+
+                    try {
+
+                        // Reverse geocoding request
+                        const url = new URL(
+                            "https://nominatim.openstreetmap.org/reverse"
+                        );
+
+                        url.search = new URLSearchParams({
+
+                            format: "jsonv2",
+
+                            lat: latitude,
+
+                            lon: longitude,
+
+                            addressdetails: "1",
+
+                            "accept-language": "en"
+
+                        });
+
+
+                        const response = await fetch(
+                            url.toString(),
+                            {
+                                method: "GET",
+
+                                headers: {
+                                    "Accept": "application/json"
+                                },
+
+                                referrerPolicy: "origin"
+                            }
+                        );
+
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                "Address service error: " +
+                                response.status
+                            );
+
+                        }
+
+
+                        const data = await response.json();
+
+                        if (!data.address) {
+
+                            throw new Error(
+                                "Address details were not found."
+                            );
+
+                        }
+
+
+                        const address = data.address;
+
+
+                        // HOUSE NUMBER AND STREET
+                        const house =
+                            address.house_number ||
+                            address.house_name ||
+                            address.building ||
+                            "";
+
+                        const street =
+                            address.road ||
+                            address.residential ||
+                            address.pedestrian ||
+                            address.footway ||
+                            address.path ||
+                            "";
+
+                        const addressLine = [
+                            house,
+                            street
+                        ].filter(Boolean).join(", ");
+
+
+                        // AREA / LOCALITY
+                        const area =
+                            address.neighbourhood ||
+                            address.suburb ||
+                            address.quarter ||
+                            address.city_district ||
+                            address.hamlet ||
+                            address.village ||
+                            address.locality ||
+                            "";
+
+
+                        // CITY / TOWN
+                        const city =
+                            address.city ||
+                            address.town ||
+                            address.municipality ||
+                            address.village ||
+                            address.county ||
+                            address.state_district ||
+                            "";
+
+
+                        // STATE AND PINCODE
+                        const state =
+                            address.state || "";
+
+                        const pincode =
+                            address.postcode || "";
+
+
+                        // FILL CUSTOMER FORM
+                        fillField(
+                            "id_address_line",
+                            addressLine
+                        );
+
+                        fillField(
+                            "id_area",
+                            area
+                        );
+
+                        fillField(
+                            "id_city",
+                            city
+                        );
+
+                        fillField(
+                            "id_state",
+                            state
+                        );
+
+                        fillField(
+                            "id_pincode",
+                            pincode
+                        );
+
+
+                        // SUCCESS MESSAGE
+                        status.textContent =
+                            "Address detected successfully! " +
+                            "Please review the details.";
+
+                        status.style.color = "#168447";
+
+
+                        addMapLink(
+                            latitude,
+                            longitude
+                        );
+
+
+                        const reviewMessage =
+                            document.createElement("p");
+
+                        reviewMessage.textContent =
+                            "Please verify your house number, street, area and PIN code before saving.";
+
+                        status.appendChild(reviewMessage);
+
+
+                    } catch (error) {
+
+                        console.error(
+                            "Address lookup error:",
+                            error
+                        );
+
+                        status.textContent =
+                            "GPS coordinates captured, but automatic address lookup failed. Please fill the address manually.";
+
+                        status.style.color = "#dc3545";
+
+
+                        addMapLink(
+                            latitude,
+                            longitude
+                        );
+
+                    } finally {
+
+                        button.disabled = false;
+
+                        button.textContent =
+                            "📍 Use My Current Location";
+
+                    }
+
+                },
+
+
+                // GPS ERROR
+                function (error) {
+
+                    let message =
+                        "Unable to detect your location.";
+
+                    if (error.code === 1) {
+
+                        message =
+                            "Location permission denied. Allow location access in browser settings.";
+
+                    } else if (error.code === 2) {
+
+                        message =
+                            "Your current location is unavailable. Check device GPS settings.";
+
+                    } else if (error.code === 3) {
+
+                        message =
+                            "Location request timed out. Please try again.";
+
+                    }
+
+                    status.textContent = message;
+
+                    status.style.color = "#dc3545";
+
+                    button.disabled = false;
+
+                    button.textContent =
+                        "📍 Use My Current Location";
+
+                },
+
+
+                // GPS SETTINGS
+                {
+                    enableHighAccuracy: true,
+                    timeout: 20000,
+                    maximumAge: 60000
+                }
+
+            );
+
+        });
+
+    }
+
+
+    // Initialize after the page loads
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeLocationButton
+        );
+
+    } else {
+
+        initializeLocationButton();
+
+    }
+
+})();
+</script>
+
+{% endblock %}
