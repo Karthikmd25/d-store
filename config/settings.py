@@ -140,7 +140,9 @@ UPI_ID = ""
 
 # Practice payments: fake "Pay" buttons for testing on your own computer (only works while DEBUG = True).
 PRACTICE_PAYMENTS = env.bool("PRACTICE_PAYMENTS", default=True)
-
+RAZORPAY_KEY_ID = ""
+RAZORPAY_KEY_SECRET = ""
+RAZORPAY_WEBHOOK_SECRET = ""
 
 # EMAIL CONFIGURATION
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
