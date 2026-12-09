@@ -9,11 +9,14 @@ env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
 # PASTE YOUR OWN SECRET_KEY LINE HERE (replace this whole line)
-SECRET_KEY = 'xx3^&j_148m618(h*qb!lc3ks)n*g9(ow$w2x8n%b#n*8a2c^d'
+SECRET_KEY = env("DJANGO_SECRET_KEY")
 
-DEBUG = True
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list(
+    "DJANGO_ALLOWED_HOSTS",
+    default=["127.0.0.1", "localhost"]
+)
 
 INSTALLED_APPS = [
     'django.contrib.admin',
