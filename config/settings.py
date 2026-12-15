@@ -37,7 +37,7 @@ INSTALLED_APPS = [
     'allauth.account',
     'allauth.socialaccount',
     'allauth.socialaccount.providers.google',
-    
+    'anymail',
 ]
 
 MIDDLEWARE = [
@@ -146,15 +146,23 @@ RAZORPAY_KEY_ID = ""
 RAZORPAY_KEY_SECRET = ""
 RAZORPAY_WEBHOOK_SECRET = ""
 
-# EMAIL CONFIGURATION
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = "smtp.gmail.com"
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
- 
-EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
-EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+# EMAIL CONFIGURATION - RESEND API
+
+MAILERS = {
+    "default": {
+        "BACKEND": "anymail.backends.resend.EmailBackend",
+        "OPTIONS": {
+            "api_key": env("RESEND_API_KEY", default=""),
+        },
+    },
+}
+
+DEFAULT_FROM_EMAIL = env(
+    "DEFAULT_FROM_EMAIL",
+    default="onboarding@resend.dev",
+)
+
 
 # ---------- Telegram order alerts (optional) ----------
 TELEGRAM_BOT_TOKEN = "9005644695:AAHDcAd7C6ErGGjpvb9ZSBTZZLRkiavoO0w"   # from @BotFather, looks like 123456789:AAH...  (keep it private!)
