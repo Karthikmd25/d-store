@@ -4,31 +4,291 @@
 {% block content %}
 
 <style>
-.co-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 25px; align-items: start; }
-.co-form, .co-summary { background: #fff; padding: 22px; border-radius: 12px; border: 1px solid #e5e5e5; box-shadow: 0 3px 12px rgba(0,0,0,.04); }
-.co-form .field { margin-bottom: 18px; }
-.co-form label { display: block; font-weight: 600; margin-bottom: 7px; }
-.co-form input:not([type="radio"]), .co-form textarea, .co-form select {
-    width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 7px; box-sizing: border-box;
-    font-size: 15px; font-family: inherit; background: #fff; color: #222;
+
+/* ===== D STORE CHECKOUT DESIGN ===== */
+
+.co-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    gap: 28px;
+    align-items: start;
+    max-width: 1150px;
+    margin: 0 auto;
 }
-.co-form input:focus, .co-form textarea:focus, .co-form select:focus { outline: none; border-color: #d92332; box-shadow: 0 0 0 2px rgba(217,35,50,.10); }
-.co-form .err { color: #dc3545; font-size: 13px; margin: 6px 0 0; font-weight: 600; }
-.co-required { color: #dc3545; }
-.co-error-summary { background: #fff0f0; border: 1px solid #dc3545; color: #a51e2b; padding: 12px 14px; border-radius: 8px; margin-bottom: 20px; font-weight: 600; }
-.co-help { color: #777; font-size: 12px; margin-top: 5px; }
-.co-payment label { display: inline; font-weight: normal; }
-.co-line { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid #eee; }
-.co-total { font-size: 19px; font-weight: 700; border-bottom: none; }
-.co-summary .note { color: #777; font-size: 13px; margin-top: 15px; }
-.co-location-box { background: #fffafa; border: 1px solid #f0cccc; padding: 15px; border-radius: 9px; margin-bottom: 20px; }
-.co-location-btn { background: #d92332; color: #fff; border: none; padding: 12px 16px; border-radius: 7px; cursor: pointer; font-size: 14px; font-weight: 600; width: 100%; font-family: inherit; }
-.co-location-btn:disabled { opacity: .6; cursor: not-allowed; }
-.co-location-status { font-size: 13px; margin: 10px 0 0; color: #555; line-height: 1.5; }
-@media (max-width: 700px) {
-    .co-grid { grid-template-columns: 1fr; }
-    .co-form, .co-summary { padding: 16px; }
+
+.co-form,
+.co-summary {
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 17px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 25px rgba(17, 24, 39, 0.05);
 }
+
+.co-form h3,
+.co-summary h3 {
+    color: #111827;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 22px;
+}
+
+.co-form .field {
+    margin-bottom: 20px;
+}
+
+.co-form label {
+    display: block;
+    color: #111827;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.co-required {
+    color: #dc2626;
+}
+
+.co-form input:not([type="radio"]):not([type="checkbox"]),
+.co-form textarea,
+.co-form select {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-family: inherit;
+    background: #ffffff;
+    color: #111827;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.co-form input:focus,
+.co-form textarea:focus,
+.co-form select:focus {
+    outline: none;
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+}
+
+.co-form input[type="radio"],
+.co-form input[type="checkbox"] {
+    accent-color: #f97316;
+}
+
+.co-form .err {
+    color: #dc2626;
+    font-size: 13px;
+    margin: 6px 0 0;
+    font-weight: 600;
+}
+
+.co-error-summary {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    font-weight: 600;
+}
+
+.co-help {
+    color: #6b7280;
+    font-size: 12px;
+    margin-top: 7px;
+    line-height: 1.6;
+}
+
+/* PAYMENT OPTIONS */
+
+.co-payment {
+    padding: 15px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.co-payment label {
+    display: inline;
+    font-weight: 600;
+    margin-bottom: 0;
+}
+
+/* LOCATION DETECTION */
+
+.co-location-box {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.co-location-box strong {
+    display: block;
+    color: #9a3412;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.co-location-btn {
+    background: #f97316;
+    color: #ffffff;
+    border: none;
+    padding: 13px 16px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 700;
+    width: 100%;
+    font-family: inherit;
+    transition: background 0.2s ease;
+}
+
+.co-location-btn:hover:not(:disabled) {
+    background: #ea580c;
+}
+
+.co-location-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.co-location-status {
+    font-size: 13px;
+    margin: 10px 0 0;
+    color: #555;
+    line-height: 1.6;
+}
+
+/* PLACE ORDER */
+
+.co-form button[type="submit"] {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.co-form button[type="submit"]:hover {
+    background: #ea580c;
+    transform: translateY(-2px);
+}
+
+.co-form > .link-btn {
+    display: inline-block;
+    margin-top: 17px;
+    color: #4b5563;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.co-form > .link-btn:hover {
+    color: #f97316;
+}
+
+/* ORDER SUMMARY */
+
+.co-summary {
+    position: sticky;
+    top: 25px;
+}
+
+.co-summary h3 {
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.co-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+    font-size: 14px;
+}
+
+.co-line strong {
+    color: #111827;
+    line-height: 1.5;
+}
+
+.co-line > b {
+    color: #111827;
+    white-space: nowrap;
+}
+
+.co-total {
+    font-size: 18px;
+    font-weight: 800;
+    border-bottom: none;
+    padding-top: 20px;
+}
+
+.co-total b {
+    color: #f97316;
+    font-size: 23px;
+}
+
+.co-summary .note {
+    color: #6b7280;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 15px;
+}
+
+/* TABLET AND MOBILE */
+
+@media (max-width: 800px) {
+    .co-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .co-summary {
+        position: static;
+    }
+
+    .co-form,
+    .co-summary {
+        padding: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .co-form,
+    .co-summary {
+        padding: 16px;
+        border-radius: 13px;
+    }
+
+    .co-form h3,
+    .co-summary h3 {
+        font-size: 19px;
+    }
+
+    .co-line {
+        gap: 10px;
+        font-size: 13px;
+    }
+
+    .co-total b {
+        font-size: 21px;
+    }
+}
+
 </style>
 
 <section class="container section">

@@ -10,141 +10,206 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 {% block content %}
 
 <style>
+
+/* ===== D STORE PRODUCT DETAIL ===== */
+
 .product-detail {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 35px;
-    margin: 30px auto;
-    max-width: 1150px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+    gap: 32px;
+    max-width: 1200px;
+    margin: 45px auto;
+    padding: 0 22px;
 }
 
 .product-gallery,
 .product-info,
 .reviews-card {
-    background: #fff;
-    padding: 22px;
-    border-radius: 14px;
-    border: 1px solid #eee;
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 28px rgba(17, 24, 39, 0.05);
+}
+
+/* PRODUCT GALLERY */
+
+.product-gallery {
+    position: sticky;
+    top: 25px;
 }
 
 .main-image {
+    display: block;
     width: 100%;
-    height: 420px;
+    height: 460px;
     object-fit: contain;
-    background: #f8f8f8;
-    border-radius: 10px;
+    background: #f3f4f6;
+    border-radius: 14px;
+    padding: 12px;
 }
 
 .thumbnail-list {
     display: flex;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-top: 15px;
+    margin-top: 18px;
 }
 
 .thumbnail-list img {
-    width: 75px;
-    height: 75px;
+    width: 78px;
+    height: 78px;
     object-fit: cover;
-    border: 2px solid #ddd;
-    border-radius: 8px;
+    padding: 4px;
+    background: #ffffff;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
     cursor: pointer;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .thumbnail-list img:hover {
-    border-color: #d71920;
+    border-color: var(--red);
+    transform: translateY(-3px);
 }
+
+/* PRODUCT INFORMATION */
 
 .product-info h1 {
-    margin-top: 0;
-    font-size: 28px;
-}
-
-.price {
-    color: #d71920;
-    font-size: 27px;
+    margin: 0;
+    color: #111827;
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    line-height: 1.3;
     font-weight: 800;
-    margin: 15px 0;
-}
-
-.old-price {
-    color: #888;
-    text-decoration: line-through;
-    font-size: 17px;
-    margin-left: 8px;
 }
 
 .rating-summary {
-    margin: 12px 0 18px;
-    color: #555;
+    margin: 15px 0 20px;
+    color: #6b7280;
+    font-size: 14px;
 }
 
 .stars {
     color: #f5a623;
-    font-size: 22px;
+    font-size: 21px;
     letter-spacing: 2px;
 }
 
+.rating-summary strong {
+    color: #111827;
+    margin-left: 5px;
+}
+
+.product-info .price {
+    color: #f97316;
+    font-size: 30px;
+    font-weight: 800;
+    margin: 18px 0 5px;
+}
+
+.old-price {
+    color: #9ca3af;
+    text-decoration: line-through;
+    font-size: 17px;
+    margin-left: 5px;
+}
+
+.stock-text {
+    display: inline-block;
+    padding: 9px 13px;
+    margin: 16px 0 8px;
+    border-radius: 8px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* PRODUCT OPTIONS */
+
 .option-group {
-    margin: 22px 0;
+    margin: 20px 0;
 }
 
 .option-group label {
     display: block;
+    color: #111827;
     font-weight: 700;
+    font-size: 14px;
     margin-bottom: 9px;
 }
 
 .option-group select,
 .quantity-input {
     width: 100%;
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 8px;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #111827;
     font-size: 15px;
-    background: white;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.stock-text {
-    color: #16823b;
-    font-weight: 700;
-    margin: 12px 0;
+.option-group select:focus,
+.quantity-input:focus {
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
 }
+
+/* ADD TO CART */
 
 .add-cart-btn {
     width: 100%;
-    padding: 15px;
+    min-height: 54px;
+    padding: 14px 18px;
+    margin-top: 15px;
     border: none;
-    border-radius: 9px;
-    background: #d71920;
-    color: white;
-    font-size: 17px;
+    border-radius: 11px;
+    background: #f97316;
+    color: #ffffff;
+    font-size: 16px;
     font-weight: 800;
+    letter-spacing: 0.4px;
     cursor: pointer;
-    margin-top: 18px;
+    transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.add-cart-btn:hover {
-    background: #a90f15;
+.add-cart-btn:hover:not(:disabled) {
+    background: #ea580c;
+    transform: translateY(-2px);
 }
 
 .add-cart-btn:disabled {
-    background: #999;
+    background: #9ca3af;
     cursor: not-allowed;
 }
 
+/* PRODUCT DESCRIPTION */
+
 .product-description {
-    line-height: 1.7;
-    color: #555;
-    margin-top: 20px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #e5e7eb;
+    color: #4b5563;
+    line-height: 1.8;
+}
+
+.product-description h3 {
+    color: #111827;
+    font-size: 18px;
+    margin-bottom: 12px;
 }
 
 /* CUSTOMER REVIEWS */
 
 .reviews-section {
-    max-width: 1150px;
-    margin: 35px auto;
-    padding: 15px;
+    max-width: 1200px;
+    margin: 45px auto;
+    padding: 0 22px;
 }
 
 .reviews-heading {
@@ -152,30 +217,36 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 }
 
 .reviews-heading h2 {
+    color: #111827;
+    font-size: 25px;
+    font-weight: 800;
     margin-bottom: 8px;
 }
 
 .reviews-card {
-    margin-bottom: 15px;
+    margin-bottom: 18px;
 }
 
 .review-average {
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 18px;
     flex-wrap: wrap;
-    margin: 15px 0;
+    margin: 20px 0;
+    padding: 18px;
+    background: #f9fafb;
+    border-radius: 12px;
 }
 
 .average-number {
-    font-size: 38px;
+    font-size: 42px;
     font-weight: 800;
-    color: #222;
+    color: #111827;
 }
 
 .review-item {
-    border-bottom: 1px solid #eee;
-    padding: 20px 0;
+    padding: 22px 0;
+    border-bottom: 1px solid #e5e7eb;
 }
 
 .review-item:last-child {
@@ -183,53 +254,98 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 }
 
 .review-user {
+    color: #111827;
     font-weight: 700;
-    margin-bottom: 5px;
+    margin-bottom: 7px;
 }
 
 .review-date {
-    color: #888;
+    color: #9ca3af;
     font-size: 13px;
+    margin-top: 5px;
 }
 
 .review-comment {
-    line-height: 1.6;
-    color: #444;
+    line-height: 1.7;
+    color: #4b5563;
     margin-top: 12px;
     white-space: pre-wrap;
 }
 
 .review-photo {
-    margin-top: 12px;
+    display: block;
+    margin-top: 14px;
     max-width: 180px;
     max-height: 180px;
     object-fit: contain;
-    border-radius: 10px;
-    border: 1px solid #eee;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
 }
 
 .no-reviews {
-    color: #777;
-    padding: 20px 0;
+    color: #6b7280;
+    padding: 18px 0;
 }
 
-@media(max-width: 768px) {
+/* TABLET AND MOBILE */
+
+@media (max-width: 768px) {
     .product-detail {
         grid-template-columns: 1fr;
         gap: 18px;
+        margin: 22px auto;
+        padding: 0 14px;
+    }
+
+    .product-gallery {
+        position: static;
+    }
+
+    .product-gallery,
+    .product-info,
+    .reviews-card {
+        padding: 18px;
+        border-radius: 14px;
     }
 
     .main-image {
-        height: 300px;
-    }
-
-    .product-info,
-    .product-gallery {
-        padding: 18px;
+        height: 340px;
     }
 
     .reviews-section {
-        margin: 20px auto;
+        margin: 28px auto;
+        padding: 0 14px;
+    }
+
+    .reviews-heading h2 {
+        font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .main-image {
+        height: 280px;
+    }
+
+    .thumbnail-list img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .product-info h1 {
+        font-size: 1.55rem;
+    }
+
+    .product-info .price {
+        font-size: 26px;
+    }
+
+    .add-cart-btn {
+        min-height: 50px;
+    }
+
+    .average-number {
+        font-size: 34px;
     }
 }
 </style>
