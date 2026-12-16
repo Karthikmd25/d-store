@@ -148,6 +148,7 @@ class ProductVariantInline(admin.TabularInline):
     fields = (
         "size",
         "colour",
+        "image",
         "sku",
         "price",
         "stock",

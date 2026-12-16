@@ -1071,6 +1071,7 @@ const variants = [
         colour: "{{ variant.colour|escapejs }}",
         price: "{{ variant.price }}",
         stock: {{ variant.stock }},
+        image: "{% if variant.image %}{{ variant.image.url|escapejs }}{% endif %}",
         active: {{ variant.is_active|yesno:"true,false" }}
     },
     {% endfor %}
@@ -1138,6 +1139,15 @@ function updateVariant() {
     }
 
     variantId.value = selected.id;
+    // Update product image when a variant image is available
+if (mainProductImage && selected.image) {
+    mainProductImage.src = selected.image;
+    mainProductImage.alt = selected.colour || "Selected product variant";
+
+    thumbnails.forEach(img => {
+        img.classList.remove("active");
+    });
+}
 
     priceElement.textContent =
         "₹" + Number(selected.price).toLocaleString("en-IN");

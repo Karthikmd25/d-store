@@ -163,6 +163,11 @@ class ProductVariant(models.Model):
         blank=True
     )
 
+    image = models.ImageField(
+        upload_to="products/variants/",
+        blank=True
+    )
+
     sku = models.CharField(
         max_length=60,
         blank=True
