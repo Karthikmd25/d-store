@@ -10,27 +10,193 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 {% block content %}
 
 <style>
-
 /* ===== D STORE PRODUCT DETAIL ===== */
+
+
+/* ===== PREMIUM PRODUCT SHOWCASE ===== */
 
 .product-detail {
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.75fr) minmax(320px, .75fr);
     align-items: start;
-    gap: 32px;
-    max-width: 1200px;
-    margin: 45px auto;
-    padding: 0 22px;
+    gap: 45px;
+    max-width: 1450px;
+    margin: 35px auto;
+    padding: 0 30px;
 }
 
 .product-gallery,
 .product-info,
 .reviews-card {
-    background: #ffffff;
+    background: #fff;
     padding: 26px;
     border-radius: 18px;
     border: 1px solid #e5e7eb;
-    box-shadow: 0 8px 28px rgba(17, 24, 39, 0.05);
+    box-shadow: 0 8px 28px rgba(17,24,39,.05);
+}
+
+/* GALLERY LAYOUT */
+
+.product-gallery {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    align-items: start;
+    gap: 18px;
+    position: sticky;
+    top: 25px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+}
+
+/* MAIN PRODUCT IMAGE */
+
+
+.main-image {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    width: 100%;
+    height: min(72vh, 680px);
+    min-height: 520px;
+    object-fit: contain;
+    padding: 38px;
+    background: linear-gradient(
+        145deg,
+        #f8f8f6 0%,
+        #eeeeeb 100%
+    );
+    border: 1px solid #e9e9e5;
+    border-radius: 8px;
+    cursor: zoom-in;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.main-image:hover {
+    transform: scale(1.01);
+    box-shadow: 0 12px 30px rgba(0,0,0,.06);
+}
+
+
+/* VERTICAL THUMBNAILS */
+
+.thumbnail-list {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    max-height: min(72vh, 680px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2px;
+}
+
+.thumbnail-list img {
+    width: 76px;
+    height: 82px;
+    flex-shrink: 0;
+    object-fit: contain;
+    padding: 5px;
+    background: #fff;
+    border: 1px solid #dedede;
+    border-radius: 5px;
+    cursor: pointer;
+    opacity: .8;
+    transition: all .2s ease;
+}
+
+.thumbnail-list img:hover {
+    border-color: var(--red);
+    opacity: 1;
+}
+
+.thumbnail-list img.active {
+    border: 2px solid var(--red);
+    opacity: 1;
+}
+
+/* CLEAN PRODUCT INFORMATION */
+
+.product-info {
+    position: sticky;
+    top: 25px;
+    padding: 12px 5px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+.product-gallery,
+.product-info,
+.reviews-card {
+    background: #fff;
+    padding: 26px;
+    border-radius: 18px;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 8px 28px rgba(17,24,39,.05);
+}
+
+
+/* PREMIUM PRODUCT INFORMATION */
+
+.product-info h1 {
+    color: #171717;
+    font-size: clamp(25px, 2.5vw, 34px);
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -.7px;
+    margin-bottom: 12px;
+}
+
+.rating-summary {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 12px 0 22px;
+    color: #737373;
+    font-size: 13px;
+}
+
+.rating-summary .stars {
+    color: #f5a623;
+    font-size: 18px;
+}
+
+.rating-summary strong {
+    color: #171717;
+    font-weight: 800;
+}
+
+.product-info .price {
+    color: #171717;
+    font-size: 32px;
+    font-weight: 800;
+    margin: 18px 0 5px;
+    letter-spacing: -.5px;
+}
+
+.old-price {
+    color: #929292;
+    font-size: 17px;
+    margin-left: 8px;
+}
+
+.stock-text {
+    display: inline-block;
+    padding: 9px 13px;
+    margin: 15px 0 8px;
+    border-radius: 5px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 700;
 }
 
 /* PRODUCT GALLERY */
@@ -38,6 +204,7 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 .product-gallery {
     position: sticky;
     top: 25px;
+    overflow: hidden;
 }
 
 .main-image {
@@ -45,9 +212,15 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
     width: 100%;
     height: 460px;
     object-fit: contain;
-    background: #f3f4f6;
+    background: linear-gradient(145deg,#f8fafc,#eef1f5);
     border-radius: 14px;
-    padding: 12px;
+    padding: 18px;
+    cursor: zoom-in;
+    transition: transform .3s ease;
+}
+
+.main-image:hover {
+    transform: scale(1.02);
 }
 
 .thumbnail-list {
@@ -60,18 +233,26 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 .thumbnail-list img {
     width: 78px;
     height: 78px;
-    object-fit: cover;
-    padding: 4px;
-    background: #ffffff;
+    object-fit: contain;
+    padding: 5px;
+    background: #f8fafc;
     border: 2px solid #e5e7eb;
     border-radius: 10px;
     cursor: pointer;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    opacity: .75;
+    transition: all .2s ease;
 }
 
 .thumbnail-list img:hover {
     border-color: var(--red);
+    opacity: 1;
     transform: translateY(-3px);
+}
+
+.thumbnail-list img.active {
+    border-color: var(--red);
+    opacity: 1;
+    box-shadow: 0 0 0 2px rgba(249,115,22,.12);
 }
 
 /* PRODUCT INFORMATION */
@@ -79,7 +260,7 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 .product-info h1 {
     margin: 0;
     color: #111827;
-    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-size: clamp(1.7rem,3vw,2.2rem);
     line-height: 1.3;
     font-weight: 800;
 }
@@ -126,69 +307,96 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
     font-weight: 700;
 }
 
-/* PRODUCT OPTIONS */
+
+/* PREMIUM PRODUCT OPTIONS */
 
 .option-group {
-    margin: 20px 0;
+    margin: 24px 0;
 }
 
 .option-group label {
     display: block;
     color: #111827;
-    font-weight: 700;
+    font-weight: 750;
     font-size: 14px;
-    margin-bottom: 9px;
+    margin-bottom: 11px;
 }
 
 .option-group select,
 .quantity-input {
     width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
+    min-height: 52px;
+    padding: 13px 15px;
     border: 1px solid #d1d5db;
-    border-radius: 10px;
-    background: #ffffff;
+    border-radius: 7px;
+    background-color: #fff;
     color: #111827;
     font-size: 15px;
+    font-weight: 500;
     outline: none;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.option-group select {
+    cursor: pointer;
+}
+
+.option-group select:hover,
+.quantity-input:hover {
+    border-color: #9ca3af;
 }
 
 .option-group select:focus,
 .quantity-input:focus {
     border-color: #f97316;
-    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.12);
+    box-shadow: 0 0 0 3px rgba(249,115,22,.12);
 }
 
-/* ADD TO CART */
+/* QUANTITY */
+
+.quantity-input {
+    max-width: 130px;
+}
+
+/* PREMIUM ADD TO CART */
 
 .add-cart-btn {
     width: 100%;
-    min-height: 54px;
-    padding: 14px 18px;
-    margin-top: 15px;
-    border: none;
-    border-radius: 11px;
+    min-height: 56px;
+    padding: 15px 20px;
+    margin-top: 12px;
+    border: 2px solid #f97316;
+    border-radius: 7px;
     background: #f97316;
-    color: #ffffff;
-    font-size: 16px;
+    color: #fff;
+    font-size: 15px;
     font-weight: 800;
-    letter-spacing: 0.4px;
+    letter-spacing: .8px;
     cursor: pointer;
-    transition: background 0.2s ease, transform 0.2s ease;
+    transition: all .25s ease;
 }
 
 .add-cart-btn:hover:not(:disabled) {
     background: #ea580c;
+    border-color: #ea580c;
     transform: translateY(-2px);
+    box-shadow: 0 7px 18px rgba(249,115,22,.2);
+}
+
+.add-cart-btn:active:not(:disabled) {
+    transform: scale(.99);
 }
 
 .add-cart-btn:disabled {
-    background: #9ca3af;
+    background: #d1d5db;
+    border-color: #d1d5db;
+    color: #6b7280;
     cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
 }
 
-/* PRODUCT DESCRIPTION */
+/* DESCRIPTION */
 
 .product-description {
     margin-top: 28px;
@@ -202,6 +410,95 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
     color: #111827;
     font-size: 18px;
     margin-bottom: 12px;
+}
+
+
+/* DELIVERY AND TRUST INFORMATION */
+
+.product-trust {
+    margin: 24px 0;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.trust-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 4px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.trust-item:last-child {
+    border-bottom: none;
+}
+
+.trust-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #fff7ed;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.trust-item strong {
+    display: block;
+    color: #111827;
+    font-size: 14px;
+    margin-bottom: 3px;
+}
+
+.trust-item small {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.trust-item a {
+    color: #ea580c;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.trust-item a:hover {
+    text-decoration: underline;
+}
+
+/* LIGHTBOX */
+
+.image-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.92);
+    align-items: center;
+    justify-content: center;
+    padding: 25px;
+}
+
+.image-lightbox.show {
+    display: flex;
+}
+
+.image-lightbox img {
+    max-width: 95%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 25px;
+    color: white;
+    background: transparent;
+    border: none;
+    font-size: 42px;
+    cursor: pointer;
 }
 
 /* CUSTOMER REVIEWS */
@@ -287,44 +584,92 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
     padding: 18px 0;
 }
 
-/* TABLET AND MOBILE */
+
+/* TABLET */
 
 @media (max-width: 768px) {
+
     .product-detail {
         grid-template-columns: 1fr;
-        gap: 18px;
+        gap: 25px;
         margin: 22px auto;
-        padding: 0 14px;
+        padding: 0 16px;
     }
 
     .product-gallery {
         position: static;
-    }
-
-    .product-gallery,
-    .product-info,
-    .reviews-card {
-        padding: 18px;
-        border-radius: 14px;
+        grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .main-image {
-        height: 340px;
+        grid-column: 1;
+        grid-row: 1;
+        height: 420px;
+        min-height: 0;
+        padding: 20px;
+    }
+
+    .thumbnail-list {
+        grid-column: 1;
+        grid-row: 2;
+        flex-direction: row;
+        justify-content: flex-start;
+        overflow-x: auto;
+        overflow-y: hidden;
+        max-height: none;
+        padding: 5px 2px 10px;
+    }
+
+    .thumbnail-list img {
+        width: 76px;
+        height: 76px;
+    }
+
+    .product-info {
+        position: static;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 14px;
+        box-shadow: 0 5px 20px rgba(17,24,39,.04);
     }
 
     .reviews-section {
         margin: 28px auto;
-        padding: 0 14px;
+        padding: 0 16px;
     }
 
     .reviews-heading h2 {
         font-size: 22px;
     }
+
 }
 
+
+/* MOBILE */
+
 @media (max-width: 480px) {
+
+    .product-detail {
+        gap: 16px;
+        margin: 15px auto;
+        padding: 0 12px;
+    }
+
+    .product-gallery {
+        gap: 9px;
+    }
+
     .main-image {
-        height: 280px;
+        height: 310px;
+        min-height: 0;
+        padding: 14px;
+        border-radius: 8px;
+    }
+
+    .thumbnail-list {
+        gap: 9px;
     }
 
     .thumbnail-list img {
@@ -332,23 +677,50 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
         height: 65px;
     }
 
+    .product-info {
+        padding: 18px;
+    }
+
     .product-info h1 {
-        font-size: 1.55rem;
+        font-size: 1.5rem;
     }
 
     .product-info .price {
-        font-size: 26px;
+        font-size: 27px;
     }
 
     .add-cart-btn {
-        min-height: 50px;
+        min-height: 52px;
+    }
+
+    .option-group select,
+    .quantity-input {
+        min-height: 48px;
+    }
+
+    .reviews-section {
+        padding: 0 12px;
     }
 
     .average-number {
         font-size: 34px;
     }
+
+    .image-lightbox {
+        padding: 12px;
+    }
+
+    .image-lightbox img {
+        max-width: 100%;
+        max-height: 85vh;
+    }
+
 }
+
 </style>
+
+
+<!-- PRODUCT DETAIL -->
 
 <div class="product-detail">
 
@@ -386,7 +758,8 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
                     <img
                         src="{{ image.image.url }}"
                         alt="{{ image.alt_text|default:product.name }}"
-                        onclick="changeProductImage(this.src)"
+                        loading="lazy"
+                        onclick="changeProductImage(this)"
                     >
                 {% endif %}
             {% endfor %}
@@ -395,7 +768,8 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
                 <img
                     src="{{ product.image.url }}"
                     alt="{{ product.name }}"
-                    onclick="changeProductImage(this.src)"
+                    loading="lazy"
+                    onclick="changeProductImage(this)"
                 >
             {% endif %}
 
@@ -403,11 +777,12 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 
     </div>
 
+
+    <!-- PRODUCT INFORMATION -->
+
     <div class="product-info">
 
         <h1>{{ product.name }}</h1>
-
-        <!-- CUSTOMER RATING SUMMARY -->
 
         <div class="rating-summary">
 
@@ -464,42 +839,33 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 
             {% if requires_size %}
                 <div class="option-group">
-
                     <label for="sizeSelect">Select Size *</label>
 
                     <select id="sizeSelect" required>
                         <option value="">Choose Size</option>
 
                         {% for size in sizes %}
-                            <option value="{{ size }}">
-                                {{ size }}
-                            </option>
+                            <option value="{{ size }}">{{ size }}</option>
                         {% endfor %}
                     </select>
-
                 </div>
             {% endif %}
 
             {% if requires_colour %}
                 <div class="option-group">
-
                     <label for="colourSelect">Select Colour *</label>
 
                     <select id="colourSelect" required>
                         <option value="">Choose Colour</option>
 
                         {% for colour in colours %}
-                            <option value="{{ colour }}">
-                                {{ colour }}
-                            </option>
+                            <option value="{{ colour }}">{{ colour }}</option>
                         {% endfor %}
                     </select>
-
                 </div>
             {% endif %}
 
             <div class="option-group">
-
                 <label for="quantity">Quantity *</label>
 
                 <input
@@ -511,7 +877,6 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
                     min="1"
                     required
                 >
-
             </div>
 
             <button
@@ -525,12 +890,44 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 
         </form>
 
+
+<div class="product-trust">
+
+    <div class="trust-item">
+        <div class="trust-icon">🚚</div>
+        <div>
+            <strong>Delivery Across Karnataka</strong>
+            <small>Shop online from anywhere in Karnataka.</small>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <div class="trust-icon">💳</div>
+        <div>
+            <strong>Convenient Payment Options</strong>
+            <small>Choose an available payment method at checkout.</small>
+        </div>
+    </div>
+
+    <div class="trust-item">
+        <div class="trust-icon">💬</div>
+        <div>
+            <strong>Need Product Assistance?</strong>
+            <small>
+                <a href="https://wa.me/917019102806"
+                   target="_blank"
+                   rel="noopener">
+                    Chat with us on WhatsApp
+                </a>
+            </small>
+        </div>
+    </div>
+
+</div>
+
         <div class="product-description">
-
             <h3>Product Description</h3>
-
             {{ product.description|linebreaks }}
-
         </div>
 
         <p>
@@ -546,7 +943,27 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 
 </div>
 
-<!-- CUSTOMER REVIEWS SECTION -->
+
+<!-- IMAGE LIGHTBOX -->
+
+<div id="imageLightbox"
+     class="image-lightbox"
+     onclick="closeImageLightbox(event)">
+
+    <button type="button"
+            class="lightbox-close"
+            onclick="closeImageLightbox(event)">
+        &times;
+    </button>
+
+    <img id="lightboxImage"
+         src=""
+         alt="Product image preview">
+
+</div>
+
+
+<!-- CUSTOMER REVIEWS -->
 
 <div class="reviews-section">
 
@@ -602,17 +1019,13 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
                 </div>
 
                 <div class="stars">
-
                     {% for i in "12345" %}
-
                         {% if forloop.counter <= review.rating %}
                             ★
                         {% else %}
                             ☆
                         {% endif %}
-
                     {% endfor %}
-
                 </div>
 
                 <div class="review-date">
@@ -646,7 +1059,10 @@ Shop {{ product.name }} at D STORE, Kuknoor, Koppal, Karnataka. Explore quality 
 
 </div>
 
+
 <script>
+/* PRODUCT VARIANTS */
+
 const variants = [
     {% for variant in variants %}
     {
@@ -671,6 +1087,7 @@ const priceElement = document.getElementById("productPrice");
 const stockMessage = document.getElementById("stockMessage");
 const quantityInput = document.getElementById("quantity");
 const addButton = document.getElementById("addCartButton");
+
 
 function updateVariant() {
 
@@ -741,6 +1158,7 @@ function updateVariant() {
     addButton.disabled = selected.stock < 1;
 }
 
+
 if (sizeSelect) {
     sizeSelect.addEventListener("change", updateVariant);
 }
@@ -748,6 +1166,7 @@ if (sizeSelect) {
 if (colourSelect) {
     colourSelect.addEventListener("change", updateVariant);
 }
+
 
 quantityInput.addEventListener("change", function() {
 
@@ -765,6 +1184,7 @@ quantityInput.addEventListener("change", function() {
     quantityInput.value = quantity;
 });
 
+
 document.getElementById("productForm").addEventListener("submit", function(event) {
 
     if (hasVariants && !variantId.value) {
@@ -779,14 +1199,83 @@ document.getElementById("productForm").addEventListener("submit", function(event
 
 });
 
-function changeProductImage(src) {
 
-    const mainImage = document.getElementById("mainProductImage");
+/* PRODUCT IMAGE GALLERY */
 
-    if (mainImage) {
-        mainImage.src = src;
-    }
+const mainProductImage = document.getElementById("mainProductImage");
+const thumbnails = document.querySelectorAll(".thumbnail-list img");
+
+function changeProductImage(thumbnail) {
+
+    if (!mainProductImage || !thumbnail) return;
+
+    mainProductImage.src = thumbnail.src;
+    mainProductImage.alt = thumbnail.alt;
+
+    thumbnails.forEach(img => {
+        img.classList.remove("active");
+    });
+
+    thumbnail.classList.add("active");
 }
+
+
+/* INITIAL GALLERY IMAGE */
+
+if (mainProductImage && thumbnails.length > 0) {
+
+    // Use the first active thumbnail as the initial main image.
+    changeProductImage(thumbnails[0]);
+
+}
+
+
+/* IMAGE ZOOM LIGHTBOX */
+
+const imageLightbox = document.getElementById("imageLightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+
+if (mainProductImage && imageLightbox && lightboxImage) {
+
+    mainProductImage.addEventListener("click", function() {
+
+        lightboxImage.src = mainProductImage.src;
+        lightboxImage.alt = mainProductImage.alt;
+
+        imageLightbox.classList.add("show");
+        document.body.style.overflow = "hidden";
+
+    });
+
+}
+
+
+function closeImageLightbox(event) {
+
+    if (
+        event.target === imageLightbox ||
+        event.target.classList.contains("lightbox-close")
+    ) {
+
+        imageLightbox.classList.remove("show");
+        document.body.style.overflow = "";
+
+    }
+
+}
+
+
+document.addEventListener("keydown", function(event) {
+
+    if (event.key === "Escape" && imageLightbox) {
+
+        imageLightbox.classList.remove("show");
+        document.body.style.overflow = "";
+
+    }
+
+});
+
 
 updateVariant();
 </script>
